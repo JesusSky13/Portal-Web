@@ -459,7 +459,7 @@
 
 <script>
   var VERSION_CODIGO = "v2.4";
-  var API_URL = "https://script.google.com/macros/s/AKfycbwk1VTFkahZ5m91q42ptD8Or7lJMdEItfpaskhbws1GH4YJODulRXwpxucw81eryc1i0Q/exec";
+  var API_URL = "https://script.google.com/macros/s/AKfycbyLOOccvy6NfK-1_9Zq1TJU1Dt56RefWZGvqR2EjB6Qu6cs7eNKqnBlV_24n58fB7CH/exec";
 
   var CLAVE_SESION = "portal_ventas_sesion_v24";
   var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v24";
@@ -530,11 +530,22 @@
       "&usuario=" + encodeURIComponent(uInput) +
       "&clave=" + encodeURIComponent(pInput);
 
-    fetch(url)
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
+    fetch(url, { redirect: "follow" })
+      .then(function(res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then(function(texto) {
         btnLogin.disabled = false;
         btnLogin.textContent = "Continuar";
+
+        var data;
+        try {
+          data = JSON.parse(texto);
+        } catch (e) {
+          errorMsg.textContent = "Respuesta no válida del script (revisa permisos de Web App).";
+          return;
+        }
 
         if (!data || !data.ok || !data.usuario) {
           errorMsg.textContent = (data && data.error) || "Usuario o contraseña incorrectos.";
@@ -544,10 +555,10 @@
         sessionStorage.setItem(CLAVE_SESION, JSON.stringify(data.usuario));
         activarDashboard(data.usuario);
       })
-      .catch(function() {
+      .catch(function(err) {
         btnLogin.disabled = false;
         btnLogin.textContent = "Continuar";
-        errorMsg.textContent = "Error de conexión con Google Sheets.";
+        errorMsg.textContent = "Error de conexión: " + (err && err.message ? err.message : "red/CORS");
       });
 
     return false;
@@ -619,7 +630,7 @@
       "&nombre=" + encodeURIComponent(usuarioActivo.nombre) +
       (forzar ? "&forzar=1" : "");
 
-    fetch(url)
+    fetch(url, { redirect: "follow" })
       .then(function(res) { return res.json(); })
       .then(function(data) {
         estado.textContent = "Sheets Conectado";
@@ -709,7 +720,7 @@
     msg.className = "feedback-msg";
     msg.textContent = "Cargando usuarios...";
 
-    fetch(API_URL + "?accion=usuarios")
+    fetch(API_URL + "?accion=usuarios", { redirect: "follow" })
       .then(function(res) { return res.json(); })
       .then(function(data) {
         msg.textContent = "";
