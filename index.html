@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v1.6</title>
+  <title>Portal de Ventas — v1.8</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -30,7 +30,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { max-width: 1080px; margin: 0 auto; padding: 32px 20px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 32px 20px; }
     .hidden { display: none !important; }
 
     /* LOGIN */
@@ -164,13 +164,39 @@
     /* SECTIONS & TABLES */
     .section-grid {
       display: grid;
-      grid-template-columns: 1fr 1.6fr;
+      grid-template-columns: 1fr 1.95fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 820px) { .section-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { .section-grid { grid-template-columns: 1fr; } }
 
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
     .card-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+    .card-header-flex .card-title { margin-bottom: 0; }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 290px;
+    }
+    .search-box input {
+      margin-bottom: 0;
+      padding: 7px 12px;
+      font-size: 13px;
+      background: var(--bg);
+    }
+    .search-box input:focus {
+      background: var(--surface);
+    }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
@@ -180,16 +206,42 @@
       padding: 10px 8px;
       border-bottom: 1px solid var(--border);
       font-size: 12px;
+      white-space: nowrap;
     }
     td { padding: 12px 8px; border-bottom: 1px solid #f3f4f6; }
     tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .dni-cell {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .clave-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
     .pill {
       background: var(--badge-bg);
       padding: 2px 8px;
       border-radius: 99px;
       font-size: 12px;
       font-weight: 500;
+      white-space: nowrap;
+    }
+    .empty-row {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px 8px;
+      font-size: 13px;
     }
   </style>
 </head>
@@ -228,7 +280,7 @@
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge badge-demo">Modo Muestra</span>
-          <span class="badge badge-version" id="etiquetaVersion">v1.6</span>
+          <span class="badge badge-version" id="etiquetaVersion">v1.8</span>
         </div>
       </div>
       <div class="controls">
@@ -275,7 +327,12 @@
 
       <!-- HISTORIAL DE PEDIDOS -->
       <div class="card">
-        <div class="card-title">Registro de Ventas</div>
+        <div class="card-header-flex">
+          <div class="card-title" id="tituloRegistro">Registro de Ventas</div>
+          <div class="search-box">
+            <input type="search" id="buscadorCliente" placeholder="Buscar por cliente, DNI o producto..." oninput="filtrarTablaDetalle()">
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -283,7 +340,9 @@
                 <th>Fecha</th>
                 <th id="colAsesorHeader">Asesor</th>
                 <th>Cliente</th>
+                <th>DNI</th>
                 <th>Producto</th>
+                <th id="colClaveHeader" class="hidden">Clave Retiro</th>
                 <th class="num">Promos</th>
               </tr>
             </thead>
@@ -296,7 +355,7 @@
 </div>
 
 <script>
-  const VERSION_CODIGO = "v1.6";
+  const VERSION_CODIGO = "v1.8";
   const CLAVE_SESION = "portal_ventas_sesion_activa";
 
   function obtenerFechaHoyLocal() {
@@ -317,23 +376,24 @@
 
   const HOJAS_DEMO = {
     "Noviembre 2026": [
-      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", producto: "Glyconorm", promociones: 2 },
-      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", producto: "Cardiox", promociones: 1 },
-      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", producto: "Flexacil", promociones: 1 },
-      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", producto: "Glyconorm", promociones: 2 }
+      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", dni: "45892134", producto: "Glyconorm", claveRetiro: "RT-8492", promociones: 2 },
+      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", dni: "72341908", producto: "Cardiox", claveRetiro: "RT-3109", promociones: 1 },
+      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", dni: "10458923", producto: "Flexacil", claveRetiro: "RT-6721", promociones: 1 },
+      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", dni: "48920145", producto: "Glyconorm", claveRetiro: "RT-9054", promociones: 2 }
     ],
     "Diciembre 2026": [
-      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", producto: "Glyconorm", promociones: 1 },
-      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", producto: "Cardiox", promociones: 1 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", producto: "Glyconorm", promociones: 2 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", producto: "Glyconorm", promociones: 1 },
-      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", producto: "Cardiox", promociones: 2 },
-      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", producto: "Flexacil", promociones: 1 }
+      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", dni: "41239876", producto: "Glyconorm", claveRetiro: "RT-1148", promociones: 1 },
+      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", dni: "70981234", producto: "Cardiox", claveRetiro: "RT-5520", promociones: 1 },
+      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", dni: "43876512", producto: "Glyconorm", claveRetiro: "RT-7381", promociones: 2 },
+      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", dni: "75123890", producto: "Glyconorm", claveRetiro: "RT-2964", promociones: 1 },
+      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", dni: "46789012", producto: "Cardiox", claveRetiro: "RT-6417", promociones: 2 },
+      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", dni: "09876543", producto: "Flexacil", claveRetiro: "RT-4802", promociones: 1 }
     ]
   };
 
   let usuarioActivo = null;
   let ventasMes = [];
+  let ventasFiltradasRol = [];
 
   window.addEventListener("DOMContentLoaded", () => {
     document.title = `Portal de Ventas — ${VERSION_CODIGO}`;
@@ -386,6 +446,11 @@
     document.getElementById("bienvenida").textContent = usuarioActivo.nombre;
     document.getElementById("rolBadge").textContent = usuarioActivo.rol;
 
+    const buscador = document.getElementById("buscadorCliente");
+    buscador.placeholder = usuarioActivo.rol === "admin"
+      ? "Buscar por cliente, DNI, clave o producto..."
+      : "Buscar por cliente, DNI o producto...";
+
     const nombresHojas = Object.keys(HOJAS_DEMO);
     const selectMes = document.getElementById("selectMes");
     selectMes.innerHTML = "";
@@ -408,103 +473,15 @@
     if (usuarioActivo.rol === "admin") {
       ventasMes = todasLasVentas;
     } else {
-      ventasMes = todasLasVentas.filter(
-        v => v.asesor.toLowerCase() === usuarioActivo.nombre.toLowerCase()
-      );
+      // Se excluye explícitamente claveRetiro del objeto que recibe el asesor
+      ventasMes = todasLasVentas
+        .filter(v => v.asesor.toLowerCase() === usuarioActivo.nombre.toLowerCase())
+        .map(({ claveRetiro, ...ventaAsesor }) => ventaAsesor);
     }
 
+    document.getElementById("buscadorCliente").value = "";
     configurarVistaPorRol();
     renderizar();
   }
 
-  function configurarVistaPorRol() {
-    const filtroAsesor = document.getElementById("filtroAsesor");
-    const colAsesorHeader = document.getElementById("colAsesorHeader");
-
-    if (usuarioActivo.rol === "admin") {
-      filtroAsesor.classList.remove("hidden");
-      colAsesorHeader.classList.remove("hidden");
-      const valorActual = filtroAsesor.value || "TODOS";
-      const asesores = [...new Set(ventasMes.map(v => v.asesor))].filter(Boolean).sort();
-      filtroAsesor.innerHTML = '<option value="TODOS">Todos los asesores</option>';
-      asesores.forEach(a => {
-        const opt = document.createElement("option");
-        opt.value = a;
-        opt.textContent = a;
-        filtroAsesor.appendChild(opt);
-      });
-      filtroAsesor.value = asesores.includes(valorActual) ? valorActual : "TODOS";
-    } else {
-      filtroAsesor.classList.add("hidden");
-      colAsesorHeader.classList.add("hidden");
-      filtroAsesor.value = "TODOS";
-    }
-  }
-
-  function renderizar() {
-    const filtroAsesor = document.getElementById("filtroAsesor");
-    const asesorSel = (usuarioActivo.rol === "admin" && filtroAsesor.value) ? filtroAsesor.value : "TODOS";
-
-    const datos = ventasMes.filter(v =>
-      usuarioActivo.rol !== "admin" || asesorSel === "TODOS" || v.asesor === asesorSel
-    );
-
-    let ventasHoy = 0, promosHoy = 0;
-    let promosMes = 0;
-    const productos = {};
-    const tbodyDetalle = document.getElementById("tablaDetalle");
-    tbodyDetalle.innerHTML = "";
-
-    const datosOrdenados = [...datos].reverse();
-
-    datosOrdenados.forEach(v => {
-      const promos = Number(v.promociones) || 0;
-      promosMes += promos;
-
-      if (v.fecha === hoyStr) {
-        ventasHoy++;
-        promosHoy += promos;
-      }
-
-      const prodNombre = v.producto || "Sin especificar";
-      if (!productos[prodNombre]) productos[prodNombre] = { ventas: 0, promos: 0 };
-      productos[prodNombre].ventas += 1;
-      productos[prodNombre].promos += promos;
-
-      const celdaAsesor = usuarioActivo.rol === "admin" ? `<td><span class="pill">${v.asesor}</span></td>` : "";
-      tbodyDetalle.innerHTML += `
-        <tr>
-          <td style="white-space:nowrap; color:var(--text-muted)">${v.fecha}</td>
-          ${celdaAsesor}
-          <td>${v.cliente}</td>
-          <td>${prodNombre}</td>
-          <td class="num"><strong>${promos}</strong></td>
-        </tr>`;
-    });
-
-    document.getElementById("kpiHoyVentas").textContent = ventasHoy;
-    document.getElementById("kpiHoyPromos").textContent = `${promosHoy} promoción(es) hoy`;
-    document.getElementById("kpiMesVentas").textContent = datos.length;
-    document.getElementById("kpiMesPromos").textContent = `${promosMes} promoción(es) en el mes`;
-
-    const tbodyProd = document.getElementById("tablaProductos");
-    tbodyProd.innerHTML = "";
-    Object.entries(productos)
-      .sort((a, b) => b[1].promos - a[1].promos)
-      .forEach(([nombre, info]) => {
-        tbodyProd.innerHTML += `
-          <tr>
-            <td><strong>${nombre}</strong></td>
-            <td class="num">${info.ventas}</td>
-            <td class="num"><strong>${info.promos}</strong></td>
-          </tr>`;
-      });
-  }
-
-  function cerrarSesion() {
-    sessionStorage.removeItem(CLAVE_SESION);
-    location.reload();
-  }
-</script>
-</body>
-</html>
+  function
