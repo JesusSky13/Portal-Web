@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v2.3</title>
+  <title>Portal de Ventas — v2.4</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -31,7 +31,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { max-width: 1160px; margin: 0 auto; padding: 32px 20px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 32px 20px; }
     .hidden { display: none !important; }
 
     /* LOGIN */
@@ -81,22 +81,8 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-    button:hover { background: var(--accent-hover); }
-
-    .demo-hint {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-    .demo-hint code {
-      background: var(--badge-bg);
-      padding: 2px 5px;
-      border-radius: 4px;
-      color: var(--text-main);
-    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-ghost {
       width: auto;
@@ -106,7 +92,7 @@
       padding: 8px 14px;
       font-size: 13px;
     }
-    .btn-ghost:hover { background: var(--badge-bg); color: var(--text-main); }
+    .btn-ghost:hover:not(:disabled) { background: var(--badge-bg); color: var(--text-main); }
 
     .btn-sm {
       width: auto;
@@ -123,7 +109,7 @@
       color: var(--danger);
       border: 1px solid #fecaca;
     }
-    .btn-danger-sm:hover { background: #fee2e2; }
+    .btn-danger-sm:hover:not(:disabled) { background: #fee2e2; }
 
     /* HEADER */
     .topbar {
@@ -149,7 +135,7 @@
       padding: 3px 8px;
       border-radius: 6px;
     }
-    .badge-demo {
+    .badge-live {
       background: var(--success-bg);
       color: var(--success-text);
     }
@@ -163,11 +149,7 @@
     .controls select { width: auto; margin-bottom: 0; font-size: 13px; padding: 8px 12px; }
 
     /* NAV TABS ADMIN */
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
     .nav-tab {
       width: auto;
       padding: 8px 16px;
@@ -178,7 +160,7 @@
       border: 1px solid var(--border);
       font-weight: 500;
     }
-    .nav-tab:hover { color: var(--text-main); background: var(--badge-bg); }
+    .nav-tab:hover:not(:disabled) { color: var(--text-main); background: var(--badge-bg); }
     .nav-tab.active {
       background: var(--accent);
       color: #ffffff;
@@ -205,11 +187,11 @@
     /* SECTIONS & TABLES */
     .section-grid {
       display: grid;
-      grid-template-columns: 1fr 1.95fr;
+      grid-template-columns: 1fr 2.15fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 920px) { .section-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .section-grid { grid-template-columns: 1fr; } }
 
     .users-grid {
       display: grid;
@@ -217,7 +199,7 @@
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 920px) { .users-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .users-grid { grid-template-columns: 1fr; } }
 
     .card-header-flex {
       display: flex;
@@ -234,8 +216,8 @@
     .search-box {
       position: relative;
       flex: 1;
-      min-width: 210px;
-      max-width: 290px;
+      min-width: 220px;
+      max-width: 300px;
     }
     .search-box input {
       margin-bottom: 0;
@@ -243,9 +225,7 @@
       font-size: 13px;
       background: var(--bg);
     }
-    .search-box input:focus {
-      background: var(--surface);
-    }
+    .search-box input:focus { background: var(--surface); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -266,6 +246,12 @@
       color: var(--text-muted);
       font-size: 12.5px;
       white-space: nowrap;
+    }
+    .detalle-pedido {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
     .clave-pill {
       display: inline-block;
@@ -295,35 +281,16 @@
       font-size: 13px;
     }
 
-    /* FORMULARIO Y CONTROLES DE USUARIOS */
     .form-compact label { margin-bottom: 4px; }
     .form-compact input, .form-compact select {
       margin-bottom: 12px;
       padding: 9px 11px;
       font-size: 13px;
     }
-    .inline-edit {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .inline-edit input {
-      width: 95px;
-      margin-bottom: 0;
-      padding: 6px 8px;
-      font-size: 12px;
-    }
-    .inline-edit select {
-      width: auto;
-      margin-bottom: 0;
-      padding: 6px 8px;
-      font-size: 12px;
-    }
-    .feedback-msg {
-      font-size: 12.5px;
-      margin-top: 8px;
-      min-height: 18px;
-    }
+    .inline-edit { display: flex; gap: 6px; align-items: center; }
+    .inline-edit input { width: 95px; margin-bottom: 0; padding: 6px 8px; font-size: 12px; }
+    .inline-edit select { width: auto; margin-bottom: 0; padding: 6px 8px; font-size: 12px; }
+    .feedback-msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
     .msg-ok { color: var(--success-text); }
     .msg-err { color: var(--danger); }
   </style>
@@ -338,20 +305,13 @@
       <p>Ingresa tus credenciales para consultar tus métricas.</p>
 
       <label for="user">Usuario</label>
-      <input type="text" id="user" placeholder="ej. saida" autocomplete="username">
+      <input type="text" id="user" placeholder="tu usuario" autocomplete="username">
 
       <label for="pass">Contraseña</label>
       <input type="password" id="pass" placeholder="••••••••" autocomplete="current-password">
 
       <button type="submit" id="btnLogin">Continuar</button>
       <p id="errorMsg" style="color: var(--danger); margin-top: 12px; margin-bottom: 0;"></p>
-
-      <div class="demo-hint">
-        <strong>Accesos de muestra:</strong><br>
-        Admin: <code>admin</code> / Clave: <code>123</code><br>
-        Asesor: <code>saida</code> / Clave: <code>123</code><br>
-        Asesor: <code>kehismer</code> / Clave: <code>123</code>
-      </div>
     </form>
   </div>
 
@@ -362,8 +322,8 @@
         <h2 id="bienvenida">Hola</h2>
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
-          <span class="badge badge-demo">Modo Muestra</span>
-          <span class="badge badge-version" id="etiquetaVersion">v2.3</span>
+          <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
+          <span class="badge badge-version" id="etiquetaVersion">v2.4</span>
         </div>
       </div>
       <div class="controls">
@@ -371,6 +331,7 @@
         <select id="filtroAsesor" class="hidden" onchange="renderizar()">
           <option value="TODOS">Todos los asesores</option>
         </select>
+        <button type="button" id="btnActualizar" class="btn-ghost" onclick="actualizarDatosActuales()">Actualizar</button>
         <button type="button" class="btn-ghost" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
     </header>
@@ -383,7 +344,6 @@
 
     <!-- SECCIÓN VENTAS -->
     <div id="seccionVentas">
-      <!-- KPIS -->
       <div class="kpi-grid">
         <div class="card">
           <div class="kpi-label">Ventas de Hoy</div>
@@ -397,9 +357,7 @@
         </div>
       </div>
 
-      <!-- TABLAS -->
       <div class="section-grid">
-        <!-- RESUMEN POR PRODUCTO -->
         <div class="card">
           <div class="card-title">Promociones por Producto</div>
           <div class="table-wrap">
@@ -416,7 +374,6 @@
           </div>
         </div>
 
-        <!-- HISTORIAL DE PEDIDOS -->
         <div class="card">
           <div class="card-header-flex">
             <div class="card-title" id="tituloRegistro">Registro de Ventas</div>
@@ -432,7 +389,7 @@
                   <th id="colAsesorHeader">Asesor</th>
                   <th>Cliente</th>
                   <th>DNI</th>
-                  <th>Producto</th>
+                  <th>Producto / Pedido</th>
                   <th id="colClaveHeader" class="hidden">Clave</th>
                   <th class="num">Promos</th>
                 </tr>
@@ -447,10 +404,9 @@
     <!-- SECCIÓN ADMINISTRACIÓN DE USUARIOS (SOLO ADMIN) -->
     <div id="seccionUsuarios" class="hidden">
       <div class="users-grid">
-        <!-- CREAR NUEVO USUARIO -->
         <div class="card">
           <div class="card-title">Crear Usuario</div>
-          <p class="card-subtitle">Agrega un asesor o administrador al portal.</p>
+          <p class="card-subtitle">Agrega un asesor o administrador en la hoja Usuarios.</p>
 
           <form class="form-compact" id="formCrearUsuario" onsubmit="return crearUsuario(event)">
             <label for="nuevoUsuario">Usuario (para iniciar sesión)</label>
@@ -468,12 +424,11 @@
               <option value="admin">admin</option>
             </select>
 
-            <button type="submit">Guardar usuario</button>
+            <button type="submit" id="btnCrearUsuario">Guardar usuario</button>
             <div id="msgCrearUsuario" class="feedback-msg"></div>
           </form>
         </div>
 
-        <!-- LISTA Y EDICIÓN DE USUARIOS -->
         <div class="card">
           <div class="card-header-flex">
             <div class="card-title">Usuarios Registrados</div>
@@ -503,9 +458,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v2.3";
-  var CLAVE_SESION = "portal_ventas_sesion_activa";
-  var CLAVE_USUARIOS_DEMO = "portal_ventas_usuarios_v23";
+  var VERSION_CODIGO = "v2.4";
+  var API_URL = "https://script.google.com/macros/s/AKfycbwk1VTFkahZ5m91q42ptD8Or7lJMdEItfpaskhbws1GH4YJODulRXwpxucw81eryc1i0Q/exec";
+
+  var CLAVE_SESION = "portal_ventas_sesion_v24";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v24";
 
   function obtenerFechaHoyLocal() {
     var d = new Date();
@@ -521,51 +478,17 @@
     return soloDigitos.slice(0, 4).padStart(4, "0");
   }
 
+  function escaparHtml(texto) {
+    return String(texto || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   var hoyStr = obtenerFechaHoyLocal();
-
-  var USUARIOS_INICIALES = [
-    { usuario: "admin", clave: "123", nombre: "Administrador", rol: "admin" },
-    { usuario: "saida", clave: "123", nombre: "Saida Flexa", rol: "asesor" },
-    { usuario: "kehismer", clave: "123", nombre: "Kehismer", rol: "asesor" }
-  ];
-
-  function cargarUsuarios() {
-    try {
-      var guardados = localStorage.getItem(CLAVE_USUARIOS_DEMO);
-      if (guardados) {
-        var lista = JSON.parse(guardados);
-        if (Array.isArray(lista) && lista.length > 0) return lista;
-      }
-    } catch (e) {}
-    return USUARIOS_INICIALES.slice();
-  }
-
-  function guardarUsuarios(lista) {
-    try {
-      localStorage.setItem(CLAVE_USUARIOS_DEMO, JSON.stringify(lista));
-    } catch (e) {}
-  }
-
-  var USUARIOS_DEMO = cargarUsuarios();
-
-  var HOJAS_DEMO = {
-    "Noviembre 2026": [
-      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", dni: "45892134", producto: "Glyconorm", clave: "8492", promociones: 2 },
-      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", dni: "72341908", producto: "Cardiox", clave: "3109", promociones: 1 },
-      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", dni: "10458923", producto: "Flexacil", clave: "6721", promociones: 1 },
-      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", dni: "48920145", producto: "Glyconorm", clave: "9054", promociones: 2 }
-    ],
-    "Diciembre 2026": [
-      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", dni: "41239876", producto: "Glyconorm", clave: "1148", promociones: 1 },
-      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", dni: "70981234", producto: "Cardiox", clave: "5520", promociones: 1 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", dni: "43876512", producto: "Glyconorm", clave: "7381", promociones: 2 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", dni: "75123890", producto: "Glyconorm", clave: "2964", promociones: 1 },
-      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", dni: "46789012", producto: "Cardiox", clave: "6417", promociones: 2 },
-      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", dni: "09876543", producto: "Flexacil", clave: "4802", promociones: 1 }
-    ]
-  };
-
   var usuarioActivo = null;
+  var usuariosCache = [];
   var ventasMes = [];
   var ventasFiltradasRol = [];
 
@@ -576,12 +499,9 @@
     try {
       var sesionGuardada = sessionStorage.getItem(CLAVE_SESION);
       if (sesionGuardada) {
-        var parseada = JSON.parse(sesionGuardada);
-        if (parseada && parseada.usuario && parseada.rol) {
-          var vigente = USUARIOS_DEMO.find(function(u) {
-            return u.usuario.toLowerCase() === parseada.usuario.toLowerCase();
-          });
-          activarDashboard(vigente || parseada);
+        var perfil = JSON.parse(sesionGuardada);
+        if (perfil && perfil.usuario && perfil.rol) {
+          activarDashboard(perfil);
         }
       }
     } catch (e) {
@@ -594,24 +514,42 @@
     var uInput = document.getElementById("user").value.trim().toLowerCase();
     var pInput = document.getElementById("pass").value.trim();
     var errorMsg = document.getElementById("errorMsg");
+    var btnLogin = document.getElementById("btnLogin");
 
     if (!uInput || !pInput) {
       errorMsg.textContent = "Por favor escribe usuario y contraseña.";
       return false;
     }
 
-    var encontrado = USUARIOS_DEMO.find(function(u) {
-      return u.usuario.toLowerCase() === uInput && String(u.clave) === pInput;
-    });
-
-    if (!encontrado) {
-      errorMsg.textContent = "Usuario o contraseña incorrectos.";
-      return false;
-    }
-
     errorMsg.textContent = "";
-    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(encontrado));
-    activarDashboard(encontrado);
+    btnLogin.disabled = true;
+    btnLogin.textContent = "Verificando...";
+
+    var url = API_URL +
+      "?accion=login" +
+      "&usuario=" + encodeURIComponent(uInput) +
+      "&clave=" + encodeURIComponent(pInput);
+
+    fetch(url)
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        btnLogin.disabled = false;
+        btnLogin.textContent = "Continuar";
+
+        if (!data || !data.ok || !data.usuario) {
+          errorMsg.textContent = (data && data.error) || "Usuario o contraseña incorrectos.";
+          return;
+        }
+
+        sessionStorage.setItem(CLAVE_SESION, JSON.stringify(data.usuario));
+        activarDashboard(data.usuario);
+      })
+      .catch(function() {
+        btnLogin.disabled = false;
+        btnLogin.textContent = "Continuar";
+        errorMsg.textContent = "Error de conexión con Google Sheets.";
+      });
+
     return false;
   }
 
@@ -626,7 +564,7 @@
     var adminTabs = document.getElementById("adminTabs");
     if (usuarioActivo.rol === "admin") {
       adminTabs.classList.remove("hidden");
-      renderizarTablaUsuarios();
+      cargarUsuariosRemotos();
     } else {
       adminTabs.classList.add("hidden");
       document.getElementById("seccionVentas").classList.remove("hidden");
@@ -638,18 +576,103 @@
       ? "Buscar por cliente, DNI, clave o producto..."
       : "Buscar por cliente, DNI o producto...";
 
-    var nombresHojas = Object.keys(HOJAS_DEMO);
-    var selectMes = document.getElementById("selectMes");
-    selectMes.innerHTML = "";
-    nombresHojas.slice().reverse().forEach(function(mes, idx) {
-      var opt = document.createElement("option");
-      opt.value = mes;
-      opt.textContent = mes;
-      if (idx === 0) opt.selected = true;
-      selectMes.appendChild(opt);
-    });
+    cargarMes("", false);
+  }
 
-    cambiarMes();
+  function leerCacheLocalMes(mesClave) {
+    try {
+      var raw = sessionStorage.getItem(CLAVE_CACHE_MESES);
+      if (!raw) return null;
+      var mapa = JSON.parse(raw);
+      return mapa[mesClave] || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function guardarCacheLocalMes(mesClave, payload) {
+    try {
+      var raw = sessionStorage.getItem(CLAVE_CACHE_MESES);
+      var mapa = raw ? JSON.parse(raw) : {};
+      mapa[mesClave] = payload;
+      sessionStorage.setItem(CLAVE_CACHE_MESES, JSON.stringify(mapa));
+    } catch (e) {}
+  }
+
+  function cargarMes(mesSolicitado, forzar) {
+    var estado = document.getElementById("estadoConexion");
+    var claveCache = usuarioActivo.rol + "_" + usuarioActivo.usuario + "_" + (mesSolicitado || "DEFAULT");
+
+    if (!forzar) {
+      var cached = leerCacheLocalMes(claveCache);
+      if (cached) {
+        aplicarDatosMes(cached, mesSolicitado);
+        return;
+      }
+    }
+
+    estado.textContent = "Cargando...";
+    var url = API_URL +
+      "?accion=mes" +
+      "&mes=" + encodeURIComponent(mesSolicitado || "") +
+      "&rol=" + encodeURIComponent(usuarioActivo.rol) +
+      "&nombre=" + encodeURIComponent(usuarioActivo.nombre) +
+      (forzar ? "&forzar=1" : "");
+
+    fetch(url)
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        estado.textContent = "Sheets Conectado";
+        if (!data || !data.ok) return;
+
+        var claveReal = usuarioActivo.rol + "_" + usuarioActivo.usuario + "_" + data.mes;
+        guardarCacheLocalMes(claveReal, data);
+        guardarCacheLocalMes(claveCache, data);
+        aplicarDatosMes(data, mesSolicitado);
+      })
+      .catch(function() {
+        estado.textContent = "Sin conexión";
+      });
+  }
+
+  function aplicarDatosMes(data, mesSolicitado) {
+    var selectMes = document.getElementById("selectMes");
+    var hojas = Array.isArray(data.hojas) ? data.hojas : [];
+
+    if (hojas.length > 0) {
+      selectMes.innerHTML = "";
+      hojas.forEach(function(h) {
+        var opt = document.createElement("option");
+        opt.value = h;
+        opt.textContent = h;
+        if (h === data.mes || h === mesSolicitado) opt.selected = true;
+        selectMes.appendChild(opt);
+      });
+      if (data.mes) selectMes.value = data.mes;
+    }
+
+    ventasMes = Array.isArray(data.ventas) ? data.ventas : [];
+    document.getElementById("buscadorCliente").value = "";
+    configurarVistaPorRol();
+    renderizar();
+  }
+
+  function cambiarMes() {
+    var mes = document.getElementById("selectMes").value;
+    cargarMes(mes, false);
+  }
+
+  function actualizarDatosActuales() {
+    var estaEnUsuarios = usuarioActivo.rol === "admin" &&
+      !document.getElementById("seccionUsuarios").classList.contains("hidden");
+
+    if (estaEnUsuarios) {
+      cargarUsuariosRemotos();
+      return;
+    }
+
+    var mes = document.getElementById("selectMes").value;
+    cargarMes(mes, true);
   }
 
   function cambiarSeccionAdmin(seccion) {
@@ -669,7 +692,7 @@
       secUsuarios.classList.remove("hidden");
       selectMes.classList.add("hidden");
       filtroAsesor.classList.add("hidden");
-      renderizarTablaUsuarios();
+      cargarUsuariosRemotos();
     } else {
       tabUsuarios.classList.remove("active");
       tabVentas.classList.add("active");
@@ -681,9 +704,33 @@
     }
   }
 
+  function cargarUsuariosRemotos() {
+    var msg = document.getElementById("msgTablaUsuarios");
+    msg.className = "feedback-msg";
+    msg.textContent = "Cargando usuarios...";
+
+    fetch(API_URL + "?accion=usuarios")
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        msg.textContent = "";
+        if (!data || !data.ok) {
+          msg.className = "feedback-msg msg-err";
+          msg.textContent = (data && data.error) || "No se pudieron cargar los usuarios.";
+          return;
+        }
+        usuariosCache = Array.isArray(data.usuarios) ? data.usuarios : [];
+        renderizarTablaUsuarios();
+      })
+      .catch(function() {
+        msg.className = "feedback-msg msg-err";
+        msg.textContent = "Error al consultar usuarios.";
+      });
+  }
+
   function crearUsuario(event) {
     event.preventDefault();
     var msg = document.getElementById("msgCrearUsuario");
+    var btn = document.getElementById("btnCrearUsuario");
     msg.className = "feedback-msg";
 
     var u = document.getElementById("nuevoUsuario").value.trim().toLowerCase();
@@ -697,40 +744,52 @@
       return false;
     }
 
-    var existe = USUARIOS_DEMO.some(function(item) {
-      return item.usuario.toLowerCase() === u;
-    });
+    btn.disabled = true;
+    btn.textContent = "Guardando...";
 
-    if (existe) {
-      msg.className = "feedback-msg msg-err";
-      msg.textContent = 'El usuario "' + u + '" ya existe.';
-      return false;
-    }
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "crear_usuario", usuario: u, clave: c, nombre: n, rol: r })
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        btn.disabled = false;
+        btn.textContent = "Guardar usuario";
+        if (!data || !data.ok) {
+          msg.className = "feedback-msg msg-err";
+          msg.textContent = (data && data.error) || "No se pudo crear el usuario.";
+          return;
+        }
+        document.getElementById("formCrearUsuario").reset();
+        msg.className = "feedback-msg msg-ok";
+        msg.textContent = 'Usuario "' + u + '" guardado en Google Sheets.';
+        cargarUsuariosRemotos();
+      })
+      .catch(function() {
+        btn.disabled = false;
+        btn.textContent = "Guardar usuario";
+        msg.className = "feedback-msg msg-err";
+        msg.textContent = "Error de conexión al guardar.";
+      });
 
-    USUARIOS_DEMO.push({ usuario: u, clave: c, nombre: n, rol: r });
-    guardarUsuarios(USUARIOS_DEMO);
-
-    document.getElementById("formCrearUsuario").reset();
-    msg.className = "feedback-msg msg-ok";
-    msg.textContent = 'Usuario "' + u + '" creado correctamente.';
-    renderizarTablaUsuarios();
     return false;
   }
 
   function renderizarTablaUsuarios() {
     var tbody = document.getElementById("tablaUsuarios");
     var contador = document.getElementById("contadorUsuarios");
-    contador.textContent = USUARIOS_DEMO.length + " usuario(s)";
+    contador.textContent = usuariosCache.length + " usuario(s)";
     tbody.innerHTML = "";
 
-    USUARIOS_DEMO.forEach(function(u, idx) {
+    usuariosCache.forEach(function(u, idx) {
       var esAdminSelected = u.rol === "admin" ? "selected" : "";
       var esAsesorSelected = u.rol !== "admin" ? "selected" : "";
 
       tbody.innerHTML +=
         "<tr>" +
-          "<td><strong>" + u.usuario + "</strong></td>" +
-          "<td>" + u.nombre + "</td>" +
+          "<td><strong>" + escaparHtml(u.usuario) + "</strong></td>" +
+          "<td>" + escaparHtml(u.nombre) + "</td>" +
           "<td>" +
             '<select id="rolUsuario_' + idx + '">' +
               '<option value="asesor" ' + esAsesorSelected + ">asesor</option>" +
@@ -738,7 +797,7 @@
             "</select>" +
           "</td>" +
           "<td>" +
-            '<input type="text" id="claveUsuario_' + idx + '" value="' + u.clave + '" placeholder="Clave">' +
+            '<input type="text" id="claveUsuario_' + idx + '" placeholder="Nueva clave">' +
           "</td>" +
           '<td class="num">' +
             '<div class="inline-edit" style="justify-content:flex-end;">' +
@@ -754,7 +813,7 @@
     var msg = document.getElementById("msgTablaUsuarios");
     msg.className = "feedback-msg";
 
-    var target = USUARIOS_DEMO[idx];
+    var target = usuariosCache[idx];
     if (!target) return;
 
     var nuevaClave = document.getElementById("claveUsuario_" + idx).value.trim();
@@ -762,38 +821,49 @@
 
     if (!nuevaClave) {
       msg.className = "feedback-msg msg-err";
-      msg.textContent = "La contraseña no puede quedar vacía.";
+      msg.textContent = "Escribe la nueva contraseña para guardar.";
       return;
     }
 
-    var totalAdmins = USUARIOS_DEMO.filter(function(x) { return x.rol === "admin"; }).length;
-    if (target.rol === "admin" && nuevoRol !== "admin" && totalAdmins <= 1) {
-      msg.className = "feedback-msg msg-err";
-      msg.textContent = "Debe quedar al menos un administrador activo.";
-      return;
-    }
+    msg.textContent = "Guardando cambios...";
 
-    target.clave = nuevaClave;
-    target.rol = nuevoRol;
-    guardarUsuarios(USUARIOS_DEMO);
-
-    if (usuarioActivo && usuarioActivo.usuario.toLowerCase() === target.usuario.toLowerCase()) {
-      usuarioActivo.clave = nuevaClave;
-      usuarioActivo.rol = nuevoRol;
-      sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuarioActivo));
-      document.getElementById("rolBadge").textContent = usuarioActivo.rol;
-    }
-
-    msg.className = "feedback-msg msg-ok";
-    msg.textContent = 'Cambios guardados para "' + target.usuario + '".';
-    renderizarTablaUsuarios();
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        accion: "actualizar_usuario",
+        usuario: target.usuario,
+        clave: nuevaClave,
+        rol: nuevoRol
+      })
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (!data || !data.ok) {
+          msg.className = "feedback-msg msg-err";
+          msg.textContent = (data && data.error) || "No se pudo actualizar.";
+          return;
+        }
+        if (usuarioActivo && usuarioActivo.usuario.toLowerCase() === target.usuario.toLowerCase()) {
+          usuarioActivo.rol = nuevoRol;
+          sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuarioActivo));
+          document.getElementById("rolBadge").textContent = usuarioActivo.rol;
+        }
+        msg.className = "feedback-msg msg-ok";
+        msg.textContent = 'Actualizado "' + target.usuario + '".';
+        cargarUsuariosRemotos();
+      })
+      .catch(function() {
+        msg.className = "feedback-msg msg-err";
+        msg.textContent = "Error al guardar cambios.";
+      });
   }
 
   function eliminarUsuario(idx) {
     var msg = document.getElementById("msgTablaUsuarios");
     msg.className = "feedback-msg";
 
-    var target = USUARIOS_DEMO[idx];
+    var target = usuariosCache[idx];
     if (!target) return;
 
     if (usuarioActivo && target.usuario.toLowerCase() === usuarioActivo.usuario.toLowerCase()) {
@@ -802,49 +872,28 @@
       return;
     }
 
-    var totalAdmins = USUARIOS_DEMO.filter(function(x) { return x.rol === "admin"; }).length;
-    if (target.rol === "admin" && totalAdmins <= 1) {
-      msg.className = "feedback-msg msg-err";
-      msg.textContent = "No se puede eliminar al único administrador.";
-      return;
-    }
+    msg.textContent = "Eliminando usuario...";
 
-    var nombreEliminado = target.usuario;
-    USUARIOS_DEMO.splice(idx, 1);
-    guardarUsuarios(USUARIOS_DEMO);
-
-    msg.className = "feedback-msg msg-ok";
-    msg.textContent = 'Usuario "' + nombreEliminado + '" eliminado.';
-    renderizarTablaUsuarios();
-  }
-
-  function cambiarMes() {
-    var selectMes = document.getElementById("selectMes");
-    var mes = selectMes.value || Object.keys(HOJAS_DEMO).slice(-1)[0];
-    var todasLasVentas = HOJAS_DEMO[mes] || [];
-
-    if (usuarioActivo.rol === "admin") {
-      ventasMes = todasLasVentas;
-    } else {
-      ventasMes = todasLasVentas
-        .filter(function(v) {
-          return v.asesor.toLowerCase() === usuarioActivo.nombre.toLowerCase();
-        })
-        .map(function(v) {
-          return {
-            fecha: v.fecha,
-            asesor: v.asesor,
-            cliente: v.cliente,
-            dni: v.dni,
-            producto: v.producto,
-            promociones: v.promociones
-          };
-        });
-    }
-
-    document.getElementById("buscadorCliente").value = "";
-    configurarVistaPorRol();
-    renderizar();
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "eliminar_usuario", usuario: target.usuario })
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (!data || !data.ok) {
+          msg.className = "feedback-msg msg-err";
+          msg.textContent = (data && data.error) || "No se pudo eliminar.";
+          return;
+        }
+        msg.className = "feedback-msg msg-ok";
+        msg.textContent = 'Usuario "' + target.usuario + '" eliminado.';
+        cargarUsuariosRemotos();
+      })
+      .catch(function() {
+        msg.className = "feedback-msg msg-err";
+        msg.textContent = "Error al eliminar usuario.";
+      });
   }
 
   function configurarVistaPorRol() {
@@ -920,7 +969,7 @@
         var info = productos[nombre];
         tbodyProd.innerHTML +=
           "<tr>" +
-            "<td><strong>" + nombre + "</strong></td>" +
+            "<td><strong>" + escaparHtml(nombre) + "</strong></td>" +
             '<td class="num">' + info.ventas + "</td>" +
             '<td class="num"><strong>' + info.promos + "</strong></td>" +
           "</tr>";
@@ -943,6 +992,7 @@
       var cliente = (v.cliente || "").toLowerCase();
       var dni = String(v.dni || "").toLowerCase();
       var producto = (v.producto || "").toLowerCase();
+      var detalle = (v.detallePedido || "").toLowerCase();
       var asesor = (v.asesor || "").toLowerCase();
       var clave4 = esAdmin ? formatearClave4Digitos(v.clave).toLowerCase() : "";
 
@@ -950,6 +1000,7 @@
         cliente.indexOf(termino) !== -1 ||
         dni.indexOf(termino) !== -1 ||
         producto.indexOf(termino) !== -1 ||
+        detalle.indexOf(termino) !== -1 ||
         (esAdmin && (asesor.indexOf(termino) !== -1 || clave4.indexOf(termino) !== -1))
       );
     });
@@ -960,25 +1011,29 @@
 
     if (coincidencias.length === 0) {
       var colSpan = esAdmin ? 7 : 5;
-      tbodyDetalle.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty-row">No se encontraron ventas para "' + termino + '".</td></tr>';
+      tbodyDetalle.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty-row">No se encontraron ventas para "' + escaparHtml(termino) + '".</td></tr>';
       return;
     }
 
     coincidencias.forEach(function(v) {
       var promos = Number(v.promociones) || 0;
       var prodNombre = v.producto || "Sin especificar";
-      var celdaAsesor = esAdmin ? '<td><span class="pill">' + v.asesor + "</span></td>" : "";
+      var celdaAsesor = esAdmin ? '<td><span class="pill">' + escaparHtml(v.asesor) + "</span></td>" : "";
       var celdaClave = esAdmin
         ? '<td><span class="clave-pill">' + formatearClave4Digitos(v.clave) + "</span></td>"
         : "";
 
+      var subDetalle = v.detallePedido && v.detallePedido.toLowerCase() !== prodNombre.toLowerCase()
+        ? '<span class="detalle-pedido">' + escaparHtml(v.detallePedido) + "</span>"
+        : "";
+
       tbodyDetalle.innerHTML +=
         "<tr>" +
-          '<td style="white-space:nowrap; color:var(--text-muted)">' + v.fecha + "</td>" +
+          '<td style="white-space:nowrap; color:var(--text-muted)">' + escaparHtml(v.fecha) + "</td>" +
           celdaAsesor +
-          "<td><strong>" + v.cliente + "</strong></td>" +
-          '<td class="dni-cell">' + (v.dni || "—") + "</td>" +
-          "<td>" + prodNombre + "</td>" +
+          "<td><strong>" + escaparHtml(v.cliente) + "</strong></td>" +
+          '<td class="dni-cell">' + escaparHtml(v.dni || "—") + "</td>" +
+          "<td><strong>" + escaparHtml(prodNombre) + "</strong>" + subDetalle + "</td>" +
           celdaClave +
           '<td class="num"><strong>' + promos + "</strong></td>" +
         "</tr>";
@@ -987,6 +1042,7 @@
 
   function cerrarSesion() {
     sessionStorage.removeItem(CLAVE_SESION);
+    sessionStorage.removeItem(CLAVE_CACHE_MESES);
     location.reload();
   }
 </script>
