@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v1.9</title>
+  <title>Portal de Ventas — v2.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -222,10 +222,11 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
       background: #f3f4f6;
       border: 1px solid #e5e7eb;
       color: #111827;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 6px;
       white-space: nowrap;
     }
@@ -280,7 +281,7 @@
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge badge-demo">Modo Muestra</span>
-          <span class="badge badge-version" id="etiquetaVersion">v1.9</span>
+          <span class="badge badge-version" id="etiquetaVersion">v2.0</span>
         </div>
       </div>
       <div class="controls">
@@ -342,7 +343,7 @@
                 <th>Cliente</th>
                 <th>DNI</th>
                 <th>Producto</th>
-                <th id="colClaveHeader" class="hidden">Clave Retiro</th>
+                <th id="colClaveHeader" class="hidden">Clave</th>
                 <th class="num">Promos</th>
               </tr>
             </thead>
@@ -355,7 +356,7 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v1.9";
+  var VERSION_CODIGO = "v2.0";
   var CLAVE_SESION = "portal_ventas_sesion_activa";
 
   function obtenerFechaHoyLocal() {
@@ -364,6 +365,12 @@
     var mm = String(d.getMonth() + 1).padStart(2, "0");
     var dd = String(d.getDate()).padStart(2, "0");
     return yyyy + "-" + mm + "-" + dd;
+  }
+
+  function formatearClave4Digitos(valor) {
+    var soloDigitos = String(valor || "").replace(/\D/g, "");
+    if (!soloDigitos) return "—";
+    return soloDigitos.slice(0, 4).padStart(4, "0");
   }
 
   var hoyStr = obtenerFechaHoyLocal();
@@ -376,18 +383,18 @@
 
   var HOJAS_DEMO = {
     "Noviembre 2026": [
-      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", dni: "45892134", producto: "Glyconorm", claveRetiro: "RT-8492", promociones: 2 },
-      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", dni: "72341908", producto: "Cardiox", claveRetiro: "RT-3109", promociones: 1 },
-      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", dni: "10458923", producto: "Flexacil", claveRetiro: "RT-6721", promociones: 1 },
-      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", dni: "48920145", producto: "Glyconorm", claveRetiro: "RT-9054", promociones: 2 }
+      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", dni: "45892134", producto: "Glyconorm", clave: "8492", promociones: 2 },
+      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", dni: "72341908", producto: "Cardiox", clave: "3109", promociones: 1 },
+      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", dni: "10458923", producto: "Flexacil", clave: "6721", promociones: 1 },
+      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", dni: "48920145", producto: "Glyconorm", clave: "9054", promociones: 2 }
     ],
     "Diciembre 2026": [
-      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", dni: "41239876", producto: "Glyconorm", claveRetiro: "RT-1148", promociones: 1 },
-      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", dni: "70981234", producto: "Cardiox", claveRetiro: "RT-5520", promociones: 1 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", dni: "43876512", producto: "Glyconorm", claveRetiro: "RT-7381", promociones: 2 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", dni: "75123890", producto: "Glyconorm", claveRetiro: "RT-2964", promociones: 1 },
-      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", dni: "46789012", producto: "Cardiox", claveRetiro: "RT-6417", promociones: 2 },
-      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", dni: "09876543", producto: "Flexacil", claveRetiro: "RT-4802", promociones: 1 }
+      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", dni: "41239876", producto: "Glyconorm", clave: "1148", promociones: 1 },
+      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", dni: "70981234", producto: "Cardiox", clave: "5520", promociones: 1 },
+      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", dni: "43876512", producto: "Glyconorm", clave: "7381", promociones: 2 },
+      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", dni: "75123890", producto: "Glyconorm", clave: "2964", promociones: 1 },
+      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", dni: "46789012", producto: "Cardiox", clave: "6417", promociones: 2 },
+      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", dni: "09876543", producto: "Flexacil", clave: "4802", promociones: 1 }
     ]
   };
 
@@ -590,13 +597,13 @@
       var dni = String(v.dni || "").toLowerCase();
       var producto = (v.producto || "").toLowerCase();
       var asesor = (v.asesor || "").toLowerCase();
-      var clave = esAdmin ? String(v.claveRetiro || "").toLowerCase() : "";
+      var clave4 = esAdmin ? formatearClave4Digitos(v.clave).toLowerCase() : "";
 
       return (
         cliente.indexOf(termino) !== -1 ||
         dni.indexOf(termino) !== -1 ||
         producto.indexOf(termino) !== -1 ||
-        (esAdmin && (asesor.indexOf(termino) !== -1 || clave.indexOf(termino) !== -1))
+        (esAdmin && (asesor.indexOf(termino) !== -1 || clave4.indexOf(termino) !== -1))
       );
     });
 
@@ -615,7 +622,7 @@
       var prodNombre = v.producto || "Sin especificar";
       var celdaAsesor = esAdmin ? '<td><span class="pill">' + v.asesor + "</span></td>" : "";
       var celdaClave = esAdmin
-        ? '<td><span class="clave-pill">' + (v.claveRetiro || "—") + "</span></td>"
+        ? '<td><span class="clave-pill">' + formatearClave4Digitos(v.clave) + "</span></td>"
         : "";
 
       tbodyDetalle.innerHTML +=
