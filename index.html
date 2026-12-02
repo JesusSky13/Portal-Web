@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — Vista Previa</title>
+  <title>Portal de Ventas — v1.5</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -119,6 +119,7 @@
       margin-bottom: 28px;
     }
     .user-info h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .meta-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
     .badge {
       display: inline-block;
       font-size: 11px;
@@ -129,13 +130,17 @@
       color: var(--text-muted);
       padding: 3px 8px;
       border-radius: 6px;
-      margin-top: 4px;
     }
     .badge-demo {
       background: var(--success-bg);
       color: var(--success-text);
-      margin-left: 6px;
     }
+    .badge-version {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+    }
+
     .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .controls select { width: auto; margin-bottom: 0; font-size: 13px; padding: 8px 12px; }
 
@@ -220,8 +225,11 @@
     <header class="topbar">
       <div class="user-info">
         <h2 id="bienvenida">Hola</h2>
-        <span class="badge" id="rolBadge">Asesor</span>
-        <span class="badge badge-demo">Modo Muestra</span>
+        <div class="meta-badges">
+          <span class="badge" id="rolBadge">Asesor</span>
+          <span class="badge badge-demo">Modo Muestra</span>
+          <span class="badge badge-version" id="etiquetaVersion">v1.5</span>
+        </div>
       </div>
       <div class="controls">
         <select id="selectMes" onchange="cambiarMes()"></select>
@@ -293,6 +301,10 @@
 </div>
 
 <script>
+  // Versión del código (se actualiza en cada entrega)
+  const VERSION_CODIGO = "v1.5";
+  const CLAVE_SESION = "portal_ventas_sesion_activa";
+
   function obtenerFechaHoyLocal() {
     const d = new Date();
     const yyyy = d.getFullYear();
@@ -329,6 +341,23 @@
   let usuarioActivo = null;
   let ventasMes = [];
 
+  window.addEventListener("DOMContentLoaded", () => {
+    document.title = `Portal de Ventas — ${VERSION_CODIGO}`;
+    document.getElementById("etiquetaVersion").textContent = VERSION_CODIGO;
+
+    try {
+      const sesionGuardada = sessionStorage.getItem(CLAVE_SESION);
+      if (sesionGuardada) {
+        const parseada = JSON.parse(sesionGuardada);
+        if (parseada && parseada.usuario && parseada.rol) {
+          activarDashboard(parseada);
+        }
+      }
+    } catch (e) {
+      sessionStorage.removeItem(CLAVE_SESION);
+    }
+  });
+
   function manejarLogin(event) {
     event.preventDefault();
     const uInput = document.getElementById("user").value.trim().toLowerCase();
@@ -350,7 +379,13 @@
     }
 
     errorMsg.textContent = "";
-    usuarioActivo = encontrado;
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(encontrado));
+    activarDashboard(encontrado);
+    return false;
+  }
+
+  function activarDashboard(perfil) {
+    usuarioActivo = perfil;
 
     document.getElementById("loginView").classList.add("hidden");
     document.getElementById("dashboardView").classList.remove("hidden");
@@ -369,7 +404,6 @@
     });
 
     cambiarMes();
-    return false;
   }
 
   function cambiarMes() {
@@ -477,6 +511,7 @@
   }
 
   function cerrarSesion() {
+    sessionStorage.removeItem(CLAVE_SESION);
     location.reload();
   }
 </script>
