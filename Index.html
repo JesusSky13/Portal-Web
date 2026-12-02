@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel de Ventas</title>
+  <title>Portal de Ventas — Vista Previa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -17,6 +17,8 @@
       --accent-hover: #374151;
       --badge-bg: #f3f4f6;
       --danger: #dc2626;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -79,7 +81,21 @@
       transition: background 0.15s;
     }
     button:hover { background: var(--accent-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .demo-hint {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .demo-hint code {
+      background: var(--badge-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: var(--text-main);
+    }
 
     .btn-ghost {
       width: auto;
@@ -114,6 +130,11 @@
       padding: 3px 8px;
       border-radius: 6px;
       margin-top: 4px;
+    }
+    .badge-demo {
+      background: var(--success-bg);
+      color: var(--success-text);
+      margin-left: 6px;
     }
     .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .controls select { width: auto; margin-bottom: 0; font-size: 13px; padding: 8px 12px; }
@@ -165,7 +186,6 @@
       font-size: 12px;
       font-weight: 500;
     }
-    .loader { font-size: 13px; color: var(--text-muted); }
   </style>
 </head>
 <body>
@@ -182,6 +202,13 @@
       <input type="password" id="pass" placeholder="••••••••" autocomplete="current-password">
       <button id="btnLogin" onclick="iniciarSesion()">Continuar</button>
       <p id="errorMsg" style="color: var(--danger); margin-top: 12px; margin-bottom: 0;"></p>
+
+      <div class="demo-hint">
+        <strong>Accesos de muestra:</strong><br>
+        Admin: <code>admin</code> / Clave: <code>123</code><br>
+        Asesor: <code>saida</code> / Clave: <code>123</code><br>
+        Asesor: <code>kehismer</code> / Clave: <code>123</code>
+      </div>
     </div>
   </div>
 
@@ -191,9 +218,9 @@
       <div class="user-info">
         <h2 id="bienvenida">Hola</h2>
         <span class="badge" id="rolBadge">Asesor</span>
+        <span class="badge badge-demo">Modo Muestra</span>
       </div>
       <div class="controls">
-        <span id="estadoCarga" class="loader hidden">Actualizando...</span>
         <select id="selectMes" onchange="cambiarMes()"></select>
         <select id="filtroAsesor" class="hidden" onchange="renderizar()">
           <option value="TODOS">Todos los asesores</option>
@@ -264,183 +291,10 @@
 </div>
 
 <script>
-  const API_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
-  let credenciales = { usuario: "", clave: "" };
-  let ventasMes = [];
-  let rolUsuario = "";
-
-  // Permite enviar con la tecla Enter
-  document.getElementById("pass").addEventListener("keypress", e => {
-    if (e.key === "Enter") iniciarSesion();
-  });
-
-  async function iniciarSesion() {
-    const usuario = document.getElementById("user").value.trim();
-    const clave = document.getElementById("pass").value.trim();
-    const btn = document.getElementById("btnLogin");
-    const errorMsg = document.getElementById("errorMsg");
-
-    if (!usuario || !clave) {
-      errorMsg.textContent = "Completa ambos campos.";
-      return;
-    }
-
-    errorMsg.textContent = "";
-    btn.disabled = true;
-    btn.textContent = "Verificando...";
-
-    try {
-      const data = await consultarAPI({ usuario, clave });
-
-      if (data.status === "ok") {
-        credenciales = { usuario, clave };
-        rolUsuario = data.perfil.rol;
-        ventasMes = data.ventas;
-
-        document.getElementById("loginView").classList.add("hidden");
-        document.getElementById("dashboardView").classList.remove("hidden");
-        document.getElementById("bienvenida").textContent = data.perfil.nombre;
-        document.getElementById("rolBadge").textContent = rolUsuario;
-
-        // Llenar selector de pestañas mensuales
-        const selectMes = document.getElementById("selectMes");
-        selectMes.innerHTML = "";
-        data.hojas.slice().reverse().forEach(mes => {
-          const opt = document.createElement("option");
-          opt.value = mes;
-          opt.textContent = mes;
-          if (mes === data.mesActual) opt.selected = true;
-          selectMes.appendChild(opt);
-        });
-
-        configurarVistaPorRol();
-        renderizar();
-      } else {
-        errorMsg.textContent = data.message;
-      }
-    } catch (e) {
-      errorMsg.textContent = "No se pudo conectar con el servidor.";
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Continuar";
-    }
-  }
-
-  async function cambiarMes() {
-    const mes = document.getElementById("selectMes").value;
-    const loader = document.getElementById("estadoCarga");
-    loader.classList.remove("hidden");
-
-    try {
-      const data = await consultarAPI({ ...credenciales, mes });
-      if (data.status === "ok") {
-        ventasMes = data.ventas;
-        configurarVistaPorRol();
-        renderizar();
-      }
-    } finally {
-      loader.classList.add("hidden");
-    }
-  }
-
-  async function consultarAPI(payload) {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      body: JSON.stringify(payload)
-    });
-    return await res.json();
-  }
-
-  function configurarVistaPorRol() {
-    const filtroAsesor = document.getElementById("filtroAsesor");
-    const colAsesorHeader = document.getElementById("colAsesorHeader");
-
-    if (rolUsuario === "admin") {
-      filtroAsesor.classList.remove("hidden");
-      colAsesorHeader.classList.remove("hidden");
-      const valorActual = filtroAsesor.value;
-      const asesores = [...new Set(ventasMes.map(v => v.asesor))].filter(Boolean).sort();
-      filtroAsesor.innerHTML = '<option value="TODOS">Todos los asesores</option>';
-      asesores.forEach(a => {
-        const opt = document.createElement("option");
-        opt.value = a;
-        opt.textContent = a;
-        filtroAsesor.appendChild(opt);
-      });
-      if (asesores.includes(valorActual)) filtroAsesor.value = valorActual;
-    } else {
-      filtroAsesor.classList.add("hidden");
-      colAsesorHeader.classList.add("hidden");
-    }
-  }
-
-  function renderizar() {
-    const asesorSel = document.getElementById("filtroAsesor").value;
-    const hoyLocal = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD en zona horaria local
-
-    const datos = ventasMes.filter(v =>
-      rolUsuario !== "admin" || asesorSel === "TODOS" || v.asesor === asesorSel
-    );
-
-    let montoHoy = 0, pedidosHoy = 0;
-    let montoMes = 0, unidadesMes = 0;
-    const productos = {};
-    const tbodyDetalle = document.getElementById("tablaDetalle");
-    tbodyDetalle.innerHTML = "";
-
-    // Mostrar los más recientes primero en la tabla
-    const datosOrdenados = [...datos].reverse();
-
-    datosOrdenados.forEach(v => {
-      montoMes += v.monto;
-      unidadesMes += v.cantidad;
-
-      if (v.fecha === hoyLocal) {
-        montoHoy += v.monto;
-        pedidosHoy++;
-      }
-
-      const prodNombre = v.producto || "Sin especificar";
-      if (!productos[prodNombre]) productos[prodNombre] = { cant: 0, monto: 0 };
-      productos[prodNombre].cant += v.cantidad;
-      productos[prodNombre].monto += v.monto;
-
-      const celdaAsesor = rolUsuario === "admin" ? `<td><span class="pill">${v.asesor}</span></td>` : "";
-      tbodyDetalle.innerHTML += `
-        <tr>
-          <td style="white-space:nowrap; color:var(--text-muted)">${v.fecha}</td>
-          ${celdaAsesor}
-          <td>${v.cliente}</td>
-          <td>${prodNombre}</td>
-          <td class="num">${v.cantidad}</td>
-          <td class="num"><strong>$${v.monto.toFixed(2)}</strong></td>
-        </tr>`;
-    });
-
-    document.getElementById("kpiHoy").textContent = `$${montoHoy.toFixed(2)}`;
-    document.getElementById("kpiHoyPedidos").textContent = `${pedidosHoy} pedido(s) hoy`;
-    document.getElementById("kpiMes").textContent = `$${montoMes.toFixed(2)}`;
-    document.getElementById("kpiMesPedidos").textContent = `${datos.length} pedido(s) en el mes`;
-    document.getElementById("kpiUnidades").textContent = unidadesMes;
-
-    // Ordenar productos de mayor a menor cantidad vendida
-    const tbodyProd = document.getElementById("tablaProductos");
-    tbodyProd.innerHTML = "";
-    Object.entries(productos)
-      .sort((a, b) => b[1].cant - a[1].cant)
-      .forEach(([nombre, info]) => {
-        tbodyProd.innerHTML += `
-          <tr>
-            <td><strong>${nombre}</strong></td>
-            <td class="num">${info.cant}</td>
-            <td class="num">$${info.monto.toFixed(2)}</td>
-          </tr>`;
-      });
-  }
-
-  function cerrarSesion() {
-    location.reload();
-  }
-</script>
-</body>
-</html>
+  // ==============================================================
+  // DATOS DE MUESTRA (Simulan tu Google Sheets con pestañas por mes)
+  // ==============================================================
+  const USUARIOS_DEMO = [
+    { usuario: "admin", clave: "123", nombre: "Administrador", rol: "admin" },
+    { usuario: "saida", clave: "123", nombre: "Saida Flexa", rol: "asesor" },
+    { usuario: "kehismer", clave: "123", nombre: "Keh
