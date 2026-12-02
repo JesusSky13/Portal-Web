@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v1.8</title>
+  <title>Portal de Ventas — v1.9</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -280,7 +280,7 @@
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge badge-demo">Modo Muestra</span>
-          <span class="badge badge-version" id="etiquetaVersion">v1.8</span>
+          <span class="badge badge-version" id="etiquetaVersion">v1.9</span>
         </div>
       </div>
       <div class="controls">
@@ -355,26 +355,26 @@
 </div>
 
 <script>
-  const VERSION_CODIGO = "v1.8";
-  const CLAVE_SESION = "portal_ventas_sesion_activa";
+  var VERSION_CODIGO = "v1.9";
+  var CLAVE_SESION = "portal_ventas_sesion_activa";
 
   function obtenerFechaHoyLocal() {
-    const d = new Date();
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${yyyy}-${mm}-${dd}`;
+    var d = new Date();
+    var yyyy = d.getFullYear();
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    return yyyy + "-" + mm + "-" + dd;
   }
 
-  const hoyStr = obtenerFechaHoyLocal();
+  var hoyStr = obtenerFechaHoyLocal();
 
-  const USUARIOS_DEMO = [
+  var USUARIOS_DEMO = [
     { usuario: "admin", clave: "123", nombre: "Administrador", rol: "admin" },
     { usuario: "saida", clave: "123", nombre: "Saida Flexa", rol: "asesor" },
     { usuario: "kehismer", clave: "123", nombre: "Kehismer", rol: "asesor" }
   ];
 
-  const HOJAS_DEMO = {
+  var HOJAS_DEMO = {
     "Noviembre 2026": [
       { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", dni: "45892134", producto: "Glyconorm", claveRetiro: "RT-8492", promociones: 2 },
       { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", dni: "72341908", producto: "Cardiox", claveRetiro: "RT-3109", promociones: 1 },
@@ -391,18 +391,18 @@
     ]
   };
 
-  let usuarioActivo = null;
-  let ventasMes = [];
-  let ventasFiltradasRol = [];
+  var usuarioActivo = null;
+  var ventasMes = [];
+  var ventasFiltradasRol = [];
 
-  window.addEventListener("DOMContentLoaded", () => {
-    document.title = `Portal de Ventas — ${VERSION_CODIGO}`;
+  window.addEventListener("DOMContentLoaded", function() {
+    document.title = "Portal de Ventas — " + VERSION_CODIGO;
     document.getElementById("etiquetaVersion").textContent = VERSION_CODIGO;
 
     try {
-      const sesionGuardada = sessionStorage.getItem(CLAVE_SESION);
+      var sesionGuardada = sessionStorage.getItem(CLAVE_SESION);
       if (sesionGuardada) {
-        const parseada = JSON.parse(sesionGuardada);
+        var parseada = JSON.parse(sesionGuardada);
         if (parseada && parseada.usuario && parseada.rol) {
           activarDashboard(parseada);
         }
@@ -414,18 +414,18 @@
 
   function manejarLogin(event) {
     event.preventDefault();
-    const uInput = document.getElementById("user").value.trim().toLowerCase();
-    const pInput = document.getElementById("pass").value.trim();
-    const errorMsg = document.getElementById("errorMsg");
+    var uInput = document.getElementById("user").value.trim().toLowerCase();
+    var pInput = document.getElementById("pass").value.trim();
+    var errorMsg = document.getElementById("errorMsg");
 
     if (!uInput || !pInput) {
       errorMsg.textContent = "Por favor escribe usuario y contraseña.";
       return false;
     }
 
-    const encontrado = USUARIOS_DEMO.find(
-      u => u.usuario.toLowerCase() === uInput && String(u.clave) === pInput
-    );
+    var encontrado = USUARIOS_DEMO.find(function(u) {
+      return u.usuario.toLowerCase() === uInput && String(u.clave) === pInput;
+    });
 
     if (!encontrado) {
       errorMsg.textContent = "Usuario o contraseña incorrectos.";
@@ -446,16 +446,16 @@
     document.getElementById("bienvenida").textContent = usuarioActivo.nombre;
     document.getElementById("rolBadge").textContent = usuarioActivo.rol;
 
-    const buscador = document.getElementById("buscadorCliente");
+    var buscador = document.getElementById("buscadorCliente");
     buscador.placeholder = usuarioActivo.rol === "admin"
       ? "Buscar por cliente, DNI, clave o producto..."
       : "Buscar por cliente, DNI o producto...";
 
-    const nombresHojas = Object.keys(HOJAS_DEMO);
-    const selectMes = document.getElementById("selectMes");
+    var nombresHojas = Object.keys(HOJAS_DEMO);
+    var selectMes = document.getElementById("selectMes");
     selectMes.innerHTML = "";
-    nombresHojas.slice().reverse().forEach((mes, idx) => {
-      const opt = document.createElement("option");
+    nombresHojas.slice().reverse().forEach(function(mes, idx) {
+      var opt = document.createElement("option");
       opt.value = mes;
       opt.textContent = mes;
       if (idx === 0) opt.selected = true;
@@ -466,17 +466,27 @@
   }
 
   function cambiarMes() {
-    const selectMes = document.getElementById("selectMes");
-    const mes = selectMes.value || Object.keys(HOJAS_DEMO).slice(-1)[0];
-    const todasLasVentas = HOJAS_DEMO[mes] || [];
+    var selectMes = document.getElementById("selectMes");
+    var mes = selectMes.value || Object.keys(HOJAS_DEMO).slice(-1)[0];
+    var todasLasVentas = HOJAS_DEMO[mes] || [];
 
     if (usuarioActivo.rol === "admin") {
       ventasMes = todasLasVentas;
     } else {
-      // Se excluye explícitamente claveRetiro del objeto que recibe el asesor
       ventasMes = todasLasVentas
-        .filter(v => v.asesor.toLowerCase() === usuarioActivo.nombre.toLowerCase())
-        .map(({ claveRetiro, ...ventaAsesor }) => ventaAsesor);
+        .filter(function(v) {
+          return v.asesor.toLowerCase() === usuarioActivo.nombre.toLowerCase();
+        })
+        .map(function(v) {
+          return {
+            fecha: v.fecha,
+            asesor: v.asesor,
+            cliente: v.cliente,
+            dni: v.dni,
+            producto: v.producto,
+            promociones: v.promociones
+          };
+        });
     }
 
     document.getElementById("buscadorCliente").value = "";
@@ -484,4 +494,147 @@
     renderizar();
   }
 
-  function
+  function configurarVistaPorRol() {
+    var filtroAsesor = document.getElementById("filtroAsesor");
+    var colAsesorHeader = document.getElementById("colAsesorHeader");
+    var colClaveHeader = document.getElementById("colClaveHeader");
+
+    if (usuarioActivo.rol === "admin") {
+      filtroAsesor.classList.remove("hidden");
+      colAsesorHeader.classList.remove("hidden");
+      colClaveHeader.classList.remove("hidden");
+      var valorActual = filtroAsesor.value || "TODOS";
+      var unicos = {};
+      ventasMes.forEach(function(v) {
+        if (v.asesor) unicos[v.asesor] = true;
+      });
+      var asesores = Object.keys(unicos).sort();
+      filtroAsesor.innerHTML = '<option value="TODOS">Todos los asesores</option>';
+      asesores.forEach(function(a) {
+        var opt = document.createElement("option");
+        opt.value = a;
+        opt.textContent = a;
+        filtroAsesor.appendChild(opt);
+      });
+      filtroAsesor.value = asesores.indexOf(valorActual) !== -1 ? valorActual : "TODOS";
+    } else {
+      filtroAsesor.classList.add("hidden");
+      colAsesorHeader.classList.add("hidden");
+      colClaveHeader.classList.add("hidden");
+      filtroAsesor.value = "TODOS";
+    }
+  }
+
+  function renderizar() {
+    var filtroAsesor = document.getElementById("filtroAsesor");
+    var asesorSel = (usuarioActivo.rol === "admin" && filtroAsesor.value) ? filtroAsesor.value : "TODOS";
+
+    ventasFiltradasRol = ventasMes.filter(function(v) {
+      return usuarioActivo.rol !== "admin" || asesorSel === "TODOS" || v.asesor === asesorSel;
+    });
+
+    var ventasHoy = 0;
+    var promosHoy = 0;
+    var promosMes = 0;
+    var productos = {};
+
+    ventasFiltradasRol.forEach(function(v) {
+      var promos = Number(v.promociones) || 0;
+      promosMes += promos;
+
+      if (v.fecha === hoyStr) {
+        ventasHoy++;
+        promosHoy += promos;
+      }
+
+      var prodNombre = v.producto || "Sin especificar";
+      if (!productos[prodNombre]) productos[prodNombre] = { ventas: 0, promos: 0 };
+      productos[prodNombre].ventas += 1;
+      productos[prodNombre].promos += promos;
+    });
+
+    document.getElementById("kpiHoyVentas").textContent = ventasHoy;
+    document.getElementById("kpiHoyPromos").textContent = promosHoy + " promoción(es) hoy";
+    document.getElementById("kpiMesVentas").textContent = ventasFiltradasRol.length;
+    document.getElementById("kpiMesPromos").textContent = promosMes + " promoción(es) en el mes";
+
+    var tbodyProd = document.getElementById("tablaProductos");
+    tbodyProd.innerHTML = "";
+    Object.keys(productos)
+      .sort(function(a, b) { return productos[b].promos - productos[a].promos; })
+      .forEach(function(nombre) {
+        var info = productos[nombre];
+        tbodyProd.innerHTML +=
+          "<tr>" +
+            "<td><strong>" + nombre + "</strong></td>" +
+            '<td class="num">' + info.ventas + "</td>" +
+            '<td class="num"><strong>' + info.promos + "</strong></td>" +
+          "</tr>";
+      });
+
+    filtrarTablaDetalle();
+  }
+
+  function filtrarTablaDetalle() {
+    var termino = (document.getElementById("buscadorCliente").value || "").trim().toLowerCase();
+    var tbodyDetalle = document.getElementById("tablaDetalle");
+    var tituloRegistro = document.getElementById("tituloRegistro");
+    tbodyDetalle.innerHTML = "";
+
+    var esAdmin = usuarioActivo.rol === "admin";
+    var datosOrdenados = ventasFiltradasRol.slice().reverse();
+
+    var coincidencias = datosOrdenados.filter(function(v) {
+      if (!termino) return true;
+      var cliente = (v.cliente || "").toLowerCase();
+      var dni = String(v.dni || "").toLowerCase();
+      var producto = (v.producto || "").toLowerCase();
+      var asesor = (v.asesor || "").toLowerCase();
+      var clave = esAdmin ? String(v.claveRetiro || "").toLowerCase() : "";
+
+      return (
+        cliente.indexOf(termino) !== -1 ||
+        dni.indexOf(termino) !== -1 ||
+        producto.indexOf(termino) !== -1 ||
+        (esAdmin && (asesor.indexOf(termino) !== -1 || clave.indexOf(termino) !== -1))
+      );
+    });
+
+    tituloRegistro.textContent = termino
+      ? "Registro de Ventas (" + coincidencias.length + ")"
+      : "Registro de Ventas";
+
+    if (coincidencias.length === 0) {
+      var colSpan = esAdmin ? 7 : 5;
+      tbodyDetalle.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty-row">No se encontraron ventas para "' + termino + '".</td></tr>';
+      return;
+    }
+
+    coincidencias.forEach(function(v) {
+      var promos = Number(v.promociones) || 0;
+      var prodNombre = v.producto || "Sin especificar";
+      var celdaAsesor = esAdmin ? '<td><span class="pill">' + v.asesor + "</span></td>" : "";
+      var celdaClave = esAdmin
+        ? '<td><span class="clave-pill">' + (v.claveRetiro || "—") + "</span></td>"
+        : "";
+
+      tbodyDetalle.innerHTML +=
+        "<tr>" +
+          '<td style="white-space:nowrap; color:var(--text-muted)">' + v.fecha + "</td>" +
+          celdaAsesor +
+          "<td><strong>" + v.cliente + "</strong></td>" +
+          '<td class="dni-cell">' + (v.dni || "—") + "</td>" +
+          "<td>" + prodNombre + "</td>" +
+          celdaClave +
+          '<td class="num"><strong>' + promos + "</strong></td>" +
+        "</tr>";
+    });
+  }
+
+  function cerrarSesion() {
+    sessionStorage.removeItem(CLAVE_SESION);
+    location.reload();
+  }
+</script>
+</body>
+</html>
