@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Ventas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #111827;
+      --accent-hover: #374151;
+      --badge-bg: #f3f4f6;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 32px 20px; }
+    .hidden { display: none !important; }
+
+    /* LOGIN */
+    .login-wrapper {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+    .login-card h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .login-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+
+    label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      background: var(--surface);
+      transition: border-color 0.15s;
+      margin-bottom: 16px;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    button {
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-ghost {
+      width: auto;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .btn-ghost:hover { background: var(--badge-bg); color: var(--text-main); }
+
+    /* HEADER */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .user-info h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--badge-bg);
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+    }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .controls select { width: auto; margin-bottom: 0; font-size: 13px; padding: 8px 12px; }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+    .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+    .kpi-value { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* SECTIONS & TABLES */
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 820px) { .section-grid { grid-template-columns: 1fr; } }
+
+    .card-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    td { padding: 12px 8px; border-bottom: 1px solid #f3f4f6; }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pill {
+      background: var(--badge-bg);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .loader { font-size: 13px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- VISTA LOGIN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <h1>Portal Comercial</h1>
+      <p>Ingresa tus credenciales para consultar tus métricas.</p>
+      <label for="user">Usuario</label>
+      <input type="text" id="user" placeholder="ej. saida" autocomplete="username">
+      <label for="pass">Contraseña</label>
+      <input type="password" id="pass" placeholder="••••••••" autocomplete="current-password">
+      <button id="btnLogin" onclick="iniciarSesion()">Continuar</button>
+      <p id="errorMsg" style="color: var(--danger); margin-top: 12px; margin-bottom: 0;"></p>
+    </div>
+  </div>
+
+  <!-- VISTA DASHBOARD -->
+  <div id="dashboardView" class="hidden">
+    <header class="topbar">
+      <div class="user-info">
+        <h2 id="bienvenida">Hola</h2>
+        <span class="badge" id="rolBadge">Asesor</span>
+      </div>
+      <div class="controls">
+        <span id="estadoCarga" class="loader hidden">Actualizando...</span>
+        <select id="selectMes" onchange="cambiarMes()"></select>
+        <select id="filtroAsesor" class="hidden" onchange="renderizar()">
+          <option value="TODOS">Todos los asesores</option>
+        </select>
+        <button class="btn-ghost" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <!-- KPIS -->
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Ventas de Hoy</div>
+        <div class="kpi-value" id="kpiHoy">$0.00</div>
+        <div class="kpi-sub" id="kpiHoyPedidos">0 pedidos hoy</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Facturación del Mes</div>
+        <div class="kpi-value" id="kpiMes">$0.00</div>
+        <div class="kpi-sub" id="kpiMesPedidos">0 pedidos en el mes</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Unidades Vendidas</div>
+        <div class="kpi-value" id="kpiUnidades">0</div>
+        <div class="kpi-sub">Total de productos del mes</div>
+      </div>
+    </div>
+
+    <!-- TABLAS -->
+    <div class="section-grid">
+      <!-- RESUMEN POR PRODUCTO -->
+      <div class="card">
+        <div class="card-title">Rendimiento por Producto</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th class="num">Unid.</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody id="tablaProductos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HISTORIAL DE PEDIDOS -->
+      <div class="card">
+        <div class="card-title">Registro de Ventas</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th id="colAsesorHeader">Asesor</th>
+                <th>Cliente</th>
+                <th>Producto</th>
+                <th class="num">Cant.</th>
+                <th class="num">Monto</th>
+              </tr>
+            </thead>
+            <tbody id="tablaDetalle"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
+  let credenciales = { usuario: "", clave: "" };
+  let ventasMes = [];
+  let rolUsuario = "";
+
+  // Permite enviar con la tecla Enter
+  document.getElementById("pass").addEventListener("keypress", e => {
+    if (e.key === "Enter") iniciarSesion();
+  });
+
+  async function iniciarSesion() {
+    const usuario = document.getElementById("user").value.trim();
+    const clave = document.getElementById("pass").value.trim();
+    const btn = document.getElementById("btnLogin");
+    const errorMsg = document.getElementById("errorMsg");
+
+    if (!usuario || !clave) {
+      errorMsg.textContent = "Completa ambos campos.";
+      return;
+    }
+
+    errorMsg.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "Verificando...";
+
+    try {
+      const data = await consultarAPI({ usuario, clave });
+
+      if (data.status === "ok") {
+        credenciales = { usuario, clave };
+        rolUsuario = data.perfil.rol;
+        ventasMes = data.ventas;
+
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("dashboardView").classList.remove("hidden");
+        document.getElementById("bienvenida").textContent = data.perfil.nombre;
+        document.getElementById("rolBadge").textContent = rolUsuario;
+
+        // Llenar selector de pestañas mensuales
+        const selectMes = document.getElementById("selectMes");
+        selectMes.innerHTML = "";
+        data.hojas.slice().reverse().forEach(mes => {
+          const opt = document.createElement("option");
+          opt.value = mes;
+          opt.textContent = mes;
+          if (mes === data.mesActual) opt.selected = true;
+          selectMes.appendChild(opt);
+        });
+
+        configurarVistaPorRol();
+        renderizar();
+      } else {
+        errorMsg.textContent = data.message;
+      }
+    } catch (e) {
+      errorMsg.textContent = "No se pudo conectar con el servidor.";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Continuar";
+    }
+  }
+
+  async function cambiarMes() {
+    const mes = document.getElementById("selectMes").value;
+    const loader = document.getElementById("estadoCarga");
+    loader.classList.remove("hidden");
+
+    try {
+      const data = await consultarAPI({ ...credenciales, mes });
+      if (data.status === "ok") {
+        ventasMes = data.ventas;
+        configurarVistaPorRol();
+        renderizar();
+      }
+    } finally {
+      loader.classList.add("hidden");
+    }
+  }
+
+  async function consultarAPI(payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  function configurarVistaPorRol() {
+    const filtroAsesor = document.getElementById("filtroAsesor");
+    const colAsesorHeader = document.getElementById("colAsesorHeader");
+
+    if (rolUsuario === "admin") {
+      filtroAsesor.classList.remove("hidden");
+      colAsesorHeader.classList.remove("hidden");
+      const valorActual = filtroAsesor.value;
+      const asesores = [...new Set(ventasMes.map(v => v.asesor))].filter(Boolean).sort();
+      filtroAsesor.innerHTML = '<option value="TODOS">Todos los asesores</option>';
+      asesores.forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a;
+        opt.textContent = a;
+        filtroAsesor.appendChild(opt);
+      });
+      if (asesores.includes(valorActual)) filtroAsesor.value = valorActual;
+    } else {
+      filtroAsesor.classList.add("hidden");
+      colAsesorHeader.classList.add("hidden");
+    }
+  }
+
+  function renderizar() {
+    const asesorSel = document.getElementById("filtroAsesor").value;
+    const hoyLocal = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD en zona horaria local
+
+    const datos = ventasMes.filter(v =>
+      rolUsuario !== "admin" || asesorSel === "TODOS" || v.asesor === asesorSel
+    );
+
+    let montoHoy = 0, pedidosHoy = 0;
+    let montoMes = 0, unidadesMes = 0;
+    const productos = {};
+    const tbodyDetalle = document.getElementById("tablaDetalle");
+    tbodyDetalle.innerHTML = "";
+
+    // Mostrar los más recientes primero en la tabla
+    const datosOrdenados = [...datos].reverse();
+
+    datosOrdenados.forEach(v => {
+      montoMes += v.monto;
+      unidadesMes += v.cantidad;
+
+      if (v.fecha === hoyLocal) {
+        montoHoy += v.monto;
+        pedidosHoy++;
+      }
+
+      const prodNombre = v.producto || "Sin especificar";
+      if (!productos[prodNombre]) productos[prodNombre] = { cant: 0, monto: 0 };
+      productos[prodNombre].cant += v.cantidad;
+      productos[prodNombre].monto += v.monto;
+
+      const celdaAsesor = rolUsuario === "admin" ? `<td><span class="pill">${v.asesor}</span></td>` : "";
+      tbodyDetalle.innerHTML += `
+        <tr>
+          <td style="white-space:nowrap; color:var(--text-muted)">${v.fecha}</td>
+          ${celdaAsesor}
+          <td>${v.cliente}</td>
+          <td>${prodNombre}</td>
+          <td class="num">${v.cantidad}</td>
+          <td class="num"><strong>$${v.monto.toFixed(2)}</strong></td>
+        </tr>`;
+    });
+
+    document.getElementById("kpiHoy").textContent = `$${montoHoy.toFixed(2)}`;
+    document.getElementById("kpiHoyPedidos").textContent = `${pedidosHoy} pedido(s) hoy`;
+    document.getElementById("kpiMes").textContent = `$${montoMes.toFixed(2)}`;
+    document.getElementById("kpiMesPedidos").textContent = `${datos.length} pedido(s) en el mes`;
+    document.getElementById("kpiUnidades").textContent = unidadesMes;
+
+    // Ordenar productos de mayor a menor cantidad vendida
+    const tbodyProd = document.getElementById("tablaProductos");
+    tbodyProd.innerHTML = "";
+    Object.entries(productos)
+      .sort((a, b) => b[1].cant - a[1].cant)
+      .forEach(([nombre, info]) => {
+        tbodyProd.innerHTML += `
+          <tr>
+            <td><strong>${nombre}</strong></td>
+            <td class="num">${info.cant}</td>
+            <td class="num">$${info.monto.toFixed(2)}</td>
+          </tr>`;
+      });
+  }
+
+  function cerrarSesion() {
+    location.reload();
+  }
+</script>
+</body>
+</html>
