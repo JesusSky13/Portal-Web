@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v2.0</title>
+  <title>Portal de Ventas — v2.1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -17,6 +17,7 @@
       --accent-hover: #374151;
       --badge-bg: #f3f4f6;
       --danger: #dc2626;
+      --danger-bg: #fef2f2;
       --success-bg: #ecfdf5;
       --success-text: #065f46;
     }
@@ -107,6 +108,23 @@
     }
     .btn-ghost:hover { background: var(--badge-bg); color: var(--text-main); }
 
+    .btn-sm {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+    .btn-danger-sm {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .btn-danger-sm:hover { background: #fee2e2; }
+
     /* HEADER */
     .topbar {
       display: flex;
@@ -116,7 +134,7 @@
       gap: 16px;
       padding-bottom: 24px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .user-info h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
     .meta-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
@@ -144,6 +162,29 @@
     .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .controls select { width: auto; margin-bottom: 0; font-size: 13px; padding: 8px 12px; }
 
+    /* NAV TABS ADMIN */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .nav-tab {
+      width: auto;
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .nav-tab:hover { color: var(--text-main); background: var(--badge-bg); }
+    .nav-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     /* KPI GRID */
     .kpi-grid {
       display: grid;
@@ -170,6 +211,14 @@
     }
     @media (max-width: 920px) { .section-grid { grid-template-columns: 1fr; } }
 
+    .users-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .users-grid { grid-template-columns: 1fr; } }
+
     .card-header-flex {
       display: flex;
       justify-content: space-between;
@@ -179,6 +228,7 @@
       margin-bottom: 16px;
     }
     .card-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+    .card-subtitle { font-size: 13px; color: var(--text-muted); margin-top: -10px; margin-bottom: 16px; }
     .card-header-flex .card-title { margin-bottom: 0; }
 
     .search-box {
@@ -208,7 +258,7 @@
       font-size: 12px;
       white-space: nowrap;
     }
-    td { padding: 12px 8px; border-bottom: 1px solid #f3f4f6; }
+    td { padding: 12px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .dni-cell {
@@ -244,6 +294,38 @@
       padding: 24px 8px;
       font-size: 13px;
     }
+
+    /* FORMULARIO Y CONTROLES DE USUARIOS */
+    .form-compact label { margin-bottom: 4px; }
+    .form-compact input, .form-compact select {
+      margin-bottom: 12px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    .inline-edit {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .inline-edit input {
+      width: 95px;
+      margin-bottom: 0;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .inline-edit select {
+      width: auto;
+      margin-bottom: 0;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .feedback-msg {
+      font-size: 12.5px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .msg-ok { color: var(--success-text); }
+    .msg-err { color: var(--danger); }
   </style>
 </head>
 <body>
@@ -281,7 +363,7 @@
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge badge-demo">Modo Muestra</span>
-          <span class="badge badge-version" id="etiquetaVersion">v2.0</span>
+          <span class="badge badge-version" id="etiquetaVersion">v2.1</span>
         </div>
       </div>
       <div class="controls">
@@ -293,62 +375,127 @@
       </div>
     </header>
 
-    <!-- KPIS -->
-    <div class="kpi-grid">
-      <div class="card">
-        <div class="kpi-label">Ventas de Hoy</div>
-        <div class="kpi-value" id="kpiHoyVentas">0</div>
-        <div class="kpi-sub" id="kpiHoyPromos">0 promociones hoy</div>
+    <!-- PESTAÑAS SOLO PARA ADMIN -->
+    <nav id="adminTabs" class="nav-tabs hidden">
+      <button type="button" id="tabVentas" class="nav-tab active" onclick="cambiarSeccionAdmin('ventas')">Ventas</button>
+      <button type="button" id="tabUsuarios" class="nav-tab" onclick="cambiarSeccionAdmin('usuarios')">Usuarios</button>
+    </nav>
+
+    <!-- SECCIÓN VENTAS -->
+    <div id="seccionVentas">
+      <!-- KPIS -->
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Ventas de Hoy</div>
+          <div class="kpi-value" id="kpiHoyVentas">0</div>
+          <div class="kpi-sub" id="kpiHoyPromos">0 promociones hoy</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Ventas del Mes</div>
+          <div class="kpi-value" id="kpiMesVentas">0</div>
+          <div class="kpi-sub" id="kpiMesPromos">0 promociones en el mes</div>
+        </div>
       </div>
-      <div class="card">
-        <div class="kpi-label">Ventas del Mes</div>
-        <div class="kpi-value" id="kpiMesVentas">0</div>
-        <div class="kpi-sub" id="kpiMesPromos">0 promociones en el mes</div>
+
+      <!-- TABLAS -->
+      <div class="section-grid">
+        <!-- RESUMEN POR PRODUCTO -->
+        <div class="card">
+          <div class="card-title">Promociones por Producto</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th class="num">Ventas</th>
+                  <th class="num">Promociones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaProductos"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- HISTORIAL DE PEDIDOS -->
+        <div class="card">
+          <div class="card-header-flex">
+            <div class="card-title" id="tituloRegistro">Registro de Ventas</div>
+            <div class="search-box">
+              <input type="search" id="buscadorCliente" placeholder="Buscar por cliente, DNI o producto..." oninput="filtrarTablaDetalle()">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th id="colAsesorHeader">Asesor</th>
+                  <th>Cliente</th>
+                  <th>DNI</th>
+                  <th>Producto</th>
+                  <th id="colClaveHeader" class="hidden">Clave</th>
+                  <th class="num">Promos</th>
+                </tr>
+              </thead>
+              <tbody id="tablaDetalle"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- TABLAS -->
-    <div class="section-grid">
-      <!-- RESUMEN POR PRODUCTO -->
-      <div class="card">
-        <div class="card-title">Promociones por Producto</div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Producto</th>
-                <th class="num">Ventas</th>
-                <th class="num">Promociones</th>
-              </tr>
-            </thead>
-            <tbody id="tablaProductos"></tbody>
-          </table>
-        </div>
-      </div>
+    <!-- SECCIÓN ADMINISTRACIÓN DE USUARIOS (SOLO ADMIN) -->
+    <div id="seccionUsuarios" class="hidden">
+      <div class="users-grid">
+        <!-- CREAR NUEVO USUARIO -->
+        <div class="card">
+          <div class="card-title">Crear Usuario</div>
+          <p class="card-subtitle">Agrega un asesor o administrador al portal.</p>
 
-      <!-- HISTORIAL DE PEDIDOS -->
-      <div class="card">
-        <div class="card-header-flex">
-          <div class="card-title" id="tituloRegistro">Registro de Ventas</div>
-          <div class="search-box">
-            <input type="search" id="buscadorCliente" placeholder="Buscar por cliente, DNI o producto..." oninput="filtrarTablaDetalle()">
-          </div>
+          <form class="form-compact" id="formCrearUsuario" onsubmit="return crearUsuario(event)">
+            <label for="nuevoUsuario">Usuario (para iniciar sesión)</label>
+            <input type="text" id="nuevoUsuario" placeholder="ej. juan" required>
+
+            <label for="nuevaClave">Contraseña</label>
+            <input type="text" id="nuevaClave" placeholder="ej. juan26" required>
+
+            <label for="nuevoNombreAsesor">Nombre en ventas (Asesor)</label>
+            <input type="text" id="nuevoNombreAsesor" placeholder="ej. Juan Carlos" required>
+
+            <label for="nuevoRol">Rol</label>
+            <select id="nuevoRol">
+              <option value="asesor">asesor</option>
+              <option value="admin">admin</option>
+            </select>
+
+            <button type="submit">Guardar usuario</button>
+            <div id="msgCrearUsuario" class="feedback-msg"></div>
+          </form>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th id="colAsesorHeader">Asesor</th>
-                <th>Cliente</th>
-                <th>DNI</th>
-                <th>Producto</th>
-                <th id="colClaveHeader" class="hidden">Clave</th>
-                <th class="num">Promos</th>
-              </tr>
-            </thead>
-            <tbody id="tablaDetalle"></tbody>
-          </table>
+
+        <!-- LISTA Y EDICIÓN DE USUARIOS -->
+        <div class="card">
+          <div class="card-header-flex">
+            <div class="card-title">Usuarios Registrados</div>
+            <span class="badge" id="contadorUsuarios">0 usuarios</span>
+          </div>
+          <p class="card-subtitle">Modifica la contraseña o cambia el rol de cualquier cuenta.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Asesor</th>
+                  <th>Rol</th>
+                  <th>Nueva Clave</th>
+                  <th class="num">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaUsuarios"></tbody>
+            </table>
+          </div>
+          <div id="msgTablaUsuarios" class="feedback-msg"></div>
         </div>
       </div>
     </div>
@@ -356,8 +503,9 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v2.0";
+  var VERSION_CODIGO = "v2.1";
   var CLAVE_SESION = "portal_ventas_sesion_activa";
+  var CLAVE_USUARIOS_DEMO = "portal_ventas_usuarios_v21";
 
   function obtenerFechaHoyLocal() {
     var d = new Date();
@@ -375,11 +523,30 @@
 
   var hoyStr = obtenerFechaHoyLocal();
 
-  var USUARIOS_DEMO = [
+  var USUARIOS_INICIALES = [
     { usuario: "admin", clave: "123", nombre: "Administrador", rol: "admin" },
     { usuario: "saida", clave: "123", nombre: "Saida Flexa", rol: "asesor" },
     { usuario: "kehismer", clave: "123", nombre: "Kehismer", rol: "asesor" }
   ];
+
+  function cargarUsuarios() {
+    try {
+      var guardados = localStorage.getItem(CLAVE_USUARIOS_DEMO);
+      if (guardados) {
+        var lista = JSON.parse(guardados);
+        if (Array.isArray(lista) && lista.length > 0) return lista;
+      }
+    } catch (e) {}
+    return USUARIOS_INICIALES.slice();
+  }
+
+  function guardarUsuarios(lista) {
+    try {
+      localStorage.setItem(CLAVE_USUARIOS_DEMO, JSON.stringify(lista));
+    } catch (e) {}
+  }
+
+  var USUARIOS_DEMO = cargarUsuarios();
 
   var HOJAS_DEMO = {
     "Noviembre 2026": [
@@ -411,7 +578,10 @@
       if (sesionGuardada) {
         var parseada = JSON.parse(sesionGuardada);
         if (parseada && parseada.usuario && parseada.rol) {
-          activarDashboard(parseada);
+          var vigente = USUARIOS_DEMO.find(function(u) {
+            return u.usuario.toLowerCase() === parseada.usuario.toLowerCase();
+          });
+          activarDashboard(vigente || parseada);
         }
       }
     } catch (e) {
@@ -453,6 +623,16 @@
     document.getElementById("bienvenida").textContent = usuarioActivo.nombre;
     document.getElementById("rolBadge").textContent = usuarioActivo.rol;
 
+    var adminTabs = document.getElementById("adminTabs");
+    if (usuarioActivo.rol === "admin") {
+      adminTabs.classList.remove("hidden");
+      renderizarTablaUsuarios();
+    } else {
+      adminTabs.classList.add("hidden");
+      document.getElementById("seccionVentas").classList.remove("hidden");
+      document.getElementById("seccionUsuarios").classList.add("hidden");
+    }
+
     var buscador = document.getElementById("buscadorCliente");
     buscador.placeholder = usuarioActivo.rol === "admin"
       ? "Buscar por cliente, DNI, clave o producto..."
@@ -470,6 +650,172 @@
     });
 
     cambiarMes();
+  }
+
+  function cambiarSeccionAdmin(seccion) {
+    if (usuarioActivo.rol !== "admin") return;
+
+    var tabVentas = document.getElementById("tabVentas");
+    var tabUsuarios = document.getElementById("tabUsuarios");
+    var secVentas = document.getElementById("seccionVentas");
+    var secUsuarios = document.getElementById("seccionUsuarios");
+    var selectMes = document.getElementById("selectMes");
+    var filtroAsesor = document.getElementById("filtroAsesor");
+
+    if (seccion === "usuarios") {
+      tabVentas.classList.remove("active");
+      tabUsuarios.classList.add("active");
+      secVentas.classList.add("hidden");
+      secUsuarios.classList.remove("hidden");
+      selectMes.classList.add("hidden");
+      filtroAsesor.classList.add("hidden");
+      renderizarTablaUsuarios();
+    } else {
+      tabUsuarios.classList.remove("active");
+      tabVentas.classList.add("active");
+      secUsuarios.classList.add("hidden");
+      secVentas.classList.remove("hidden");
+      selectMes.classList.remove("hidden");
+      configurarVistaPorRol();
+      renderizar();
+    }
+  }
+
+  function crearUsuario(event) {
+    event.preventDefault();
+    var msg = document.getElementById("msgCrearUsuario");
+    msg.className = "feedback-msg";
+
+    var u = document.getElementById("nuevoUsuario").value.trim().toLowerCase();
+    var c = document.getElementById("nuevaClave").value.trim();
+    var n = document.getElementById("nuevoNombreAsesor").value.trim();
+    var r = document.getElementById("nuevoRol").value;
+
+    if (!u || !c || !n) {
+      msg.className = "feedback-msg msg-err";
+      msg.textContent = "Completa usuario, contraseña y nombre de asesor.";
+      return false;
+    }
+
+    var existe = USUARIOS_DEMO.some(function(item) {
+      return item.usuario.toLowerCase() === u;
+    });
+
+    if (existe) {
+      msg.className = "feedback-msg msg-err";
+      msg.textContent = 'El usuario "' + u + '" ya existe.';
+      return false;
+    }
+
+    USUARIOS_DEMO.push({ usuario: u, clave: c, nombre: n, rol: r });
+    guardarUsuarios(USUARIOS_DEMO);
+
+    document.getElementById("formCrearUsuario").reset();
+    msg.className = "feedback-msg msg-ok";
+    msg.textContent = 'Usuario "' + u + '" creado correctamente.';
+    renderizarTablaUsuarios();
+    return false;
+  }
+
+  function renderizarTablaUsuarios() {
+    var tbody = document.getElementById("tablaUsuarios");
+    var contador = document.getElementById("contadorUsuarios");
+    contador.textContent = USUARIOS_DEMO.length + " usuario(s)";
+    tbody.innerHTML = "";
+
+    USUARIOS_DEMO.forEach(function(u, idx) {
+      var esAdminSelected = u.rol === "admin" ? "selected" : "";
+      var esAsesorSelected = u.rol !== "admin" ? "selected" : "";
+
+      tbody.innerHTML +=
+        "<tr>" +
+          "<td><strong>" + u.usuario + "</strong></td>" +
+          "<td>" + u.nombre + "</td>" +
+          "<td>" +
+            '<select id="rolUsuario_' + idx + '">' +
+              '<option value="asesor" ' + esAsesorSelected + ">asesor</option>" +
+              '<option value="admin" ' + esAdminSelected + ">admin</option>" +
+            "</select>" +
+          "</td>" +
+          "<td>" +
+            '<input type="text" id="claveUsuario_' + idx + '" value="' + u.clave + '" placeholder="Clave">' +
+          "</td>" +
+          '<td class="num">' +
+            '<div class="inline-edit" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn-sm" onclick="guardarCambiosUsuario(' + idx + ')">Guardar</button>' +
+              '<button type="button" class="btn-danger-sm" onclick="eliminarUsuario(' + idx + ')">Eliminar</button>' +
+            "</div>" +
+          "</td>" +
+        "</tr>";
+    });
+  }
+
+  function guardarCambiosUsuario(idx) {
+    var msg = document.getElementById("msgTablaUsuarios");
+    msg.className = "feedback-msg";
+
+    var target = USUARIOS_DEMO[idx];
+    if (!target) return;
+
+    var nuevaClave = document.getElementById("claveUsuario_" + idx).value.trim();
+    var nuevoRol = document.getElementById("rolUsuario_" + idx).value;
+
+    if (!nuevaClave) {
+      msg.className = "feedback-msg msg-err";
+      msg.textContent = "La contraseña no puede quedar vacía.";
+      return;
+    }
+
+    var totalAdmins = USUARIOS_DEMO.filter(function(x) { return x.rol === "admin"; }).length;
+    if (target.rol === "admin" && nuevoRol !== "admin" && totalAdmins <= 1) {
+      msg.className = "feedback-msg msg-err";
+      msg.textContent = "Debe quedar al menos un administrador activo.";
+      return;
+    }
+
+    target.clave = nuevaClave;
+    target.rol = nuevoRol;
+    guardarUsuarios(USUARIOS_DEMO);
+
+    if (usuarioActivo && usuarioActivo.usuario.toLowerCase() === target.usuario.toLowerCase()) {
+      usuarioActivo.clave = nuevaClave;
+      usuarioActivo.rol = nuevoRol;
+      sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuarioActivo));
+      document.getElementById("rolBadge").textContent = usuarioActivo.rol;
+    }
+
+    msg.className = "feedback-msg msg-ok";
+    msg.textContent = 'Cambios guardados para "' + target.usuario + '".';
+    renderizarTablaUsuarios();
+  }
+
+  function eliminarUsuario(idx) {
+    var msg = document.getElementById("msgTablaUsuarios");
+    msg.className = "feedback-msg";
+
+    var target = USUARIOS_DEMO[idx];
+    if (!target) return;
+
+    if (usuarioActivo && target.usuario.toLowerCase() === usuarioActivo.usuario.toLowerCase()) {
+      msg.className = "feedback-msg msg-err";
+      msg.textContent = "No puedes eliminar tu propia sesión activa.";
+      return;
+    }
+
+    var totalAdmins = USUARIOS_DEMO.filter(function(x) { return x.rol === "admin"; }).length;
+    if (target.rol === "admin" && totalAdmins <= 1) {
+      msg.className = "feedback-msg msg-err";
+      msg.textContent = "No se puede eliminar al único administrador.";
+      return;
+    }
+
+    var nombreEliminado = target.usuario;
+    USUARIOS_DEMO.splice(idx, 1);
+    guardarUsuarios(USUARIOS_DEMO);
+
+    msg.className = "feedback-msg msg-ok";
+    msg.textContent = 'Usuario "' + nombreEliminado + '" eliminado.';
+    renderizarTablaUsuarios();
   }
 
   function cambiarMes() {
@@ -505,9 +851,10 @@
     var filtroAsesor = document.getElementById("filtroAsesor");
     var colAsesorHeader = document.getElementById("colAsesorHeader");
     var colClaveHeader = document.getElementById("colClaveHeader");
+    var estaEnUsuarios = !document.getElementById("seccionUsuarios").classList.contains("hidden");
 
     if (usuarioActivo.rol === "admin") {
-      filtroAsesor.classList.remove("hidden");
+      if (!estaEnUsuarios) filtroAsesor.classList.remove("hidden");
       colAsesorHeader.classList.remove("hidden");
       colClaveHeader.classList.remove("hidden");
       var valorActual = filtroAsesor.value || "TODOS";
