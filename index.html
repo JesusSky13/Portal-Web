@@ -236,18 +236,18 @@
     <div class="kpi-grid">
       <div class="card">
         <div class="kpi-label">Ventas de Hoy</div>
-        <div class="kpi-value" id="kpiHoy">$0.00</div>
-        <div class="kpi-sub" id="kpiHoyPedidos">0 pedidos hoy</div>
+        <div class="kpi-value" id="kpiHoyPedidos">0</div>
+        <div class="kpi-sub" id="kpiHoyUnidades">0 unidades hoy</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Facturación del Mes</div>
-        <div class="kpi-value" id="kpiMes">$0.00</div>
-        <div class="kpi-sub" id="kpiMesPedidos">0 pedidos en el mes</div>
+        <div class="kpi-label">Ventas del Mes</div>
+        <div class="kpi-value" id="kpiMesPedidos">0</div>
+        <div class="kpi-sub" id="kpiMesUnidades">0 unidades en el mes</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Unidades Vendidas</div>
-        <div class="kpi-value" id="kpiUnidades">0</div>
-        <div class="kpi-sub">Total de productos del mes</div>
+        <div class="kpi-label">Productos Activos</div>
+        <div class="kpi-value" id="kpiProductos">0</div>
+        <div class="kpi-sub">Con ventas en el mes</div>
       </div>
     </div>
 
@@ -255,14 +255,14 @@
     <div class="section-grid">
       <!-- RESUMEN POR PRODUCTO -->
       <div class="card">
-        <div class="card-title">Rendimiento por Producto</div>
+        <div class="card-title">Unidades por Producto</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Producto</th>
-                <th class="num">Unid.</th>
-                <th class="num">Total</th>
+                <th class="num">Pedidos</th>
+                <th class="num">Unidades</th>
               </tr>
             </thead>
             <tbody id="tablaProductos"></tbody>
@@ -281,8 +281,7 @@
                 <th id="colAsesorHeader">Asesor</th>
                 <th>Cliente</th>
                 <th>Producto</th>
-                <th class="num">Cant.</th>
-                <th class="num">Monto</th>
+                <th class="num">Unidades</th>
               </tr>
             </thead>
             <tbody id="tablaDetalle"></tbody>
@@ -312,18 +311,18 @@
 
   const HOJAS_DEMO = {
     "Noviembre 2026": [
-      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", producto: "Glyconorm", cantidad: 2, monto: 70.00 },
-      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", producto: "Cardiox", cantidad: 3, monto: 95.00 },
-      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", producto: "Flexacil", cantidad: 1, monto: 40.00 },
-      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", producto: "Papaya Cleanse", cantidad: 2, monto: 65.00 }
+      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", producto: "Glyconorm", cantidad: 2 },
+      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", producto: "Cardiox", cantidad: 3 },
+      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", producto: "Flexacil", cantidad: 1 },
+      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", producto: "Papaya Cleanse", cantidad: 2 }
     ],
     "Diciembre 2026": [
-      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", producto: "Glyconorm", cantidad: 2, monto: 70.00 },
-      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", producto: "Calmano", cantidad: 1, monto: 38.00 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", producto: "Cardiox", cantidad: 3, monto: 95.00 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", producto: "Glyconorm", cantidad: 1, monto: 38.00 },
-      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", producto: "Alphaman", cantidad: 2, monto: 75.00 },
-      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", producto: "Zeaxan", cantidad: 2, monto: 68.00 }
+      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", producto: "Glyconorm", cantidad: 2 },
+      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", producto: "Calmano", cantidad: 1 },
+      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", producto: "Cardiox", cantidad: 3 },
+      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", producto: "Glyconorm", cantidad: 1 },
+      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", producto: "Alphaman", cantidad: 2 },
+      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", producto: "Zeaxan", cantidad: 2 }
     ]
   };
 
@@ -422,8 +421,8 @@
       usuarioActivo.rol !== "admin" || asesorSel === "TODOS" || v.asesor === asesorSel
     );
 
-    let montoHoy = 0, pedidosHoy = 0;
-    let montoMes = 0, unidadesMes = 0;
+    let pedidosHoy = 0, unidadesHoy = 0;
+    let unidadesMes = 0;
     const productos = {};
     const tbodyDetalle = document.getElementById("tablaDetalle");
     tbodyDetalle.innerHTML = "";
@@ -431,18 +430,18 @@
     const datosOrdenados = [...datos].reverse();
 
     datosOrdenados.forEach(v => {
-      montoMes += Number(v.monto) || 0;
-      unidadesMes += Number(v.cantidad) || 0;
+      const cant = Number(v.cantidad) || 0;
+      unidadesMes += cant;
 
       if (v.fecha === hoyStr) {
-        montoHoy += Number(v.monto) || 0;
         pedidosHoy++;
+        unidadesHoy += cant;
       }
 
       const prodNombre = v.producto || "Sin especificar";
-      if (!productos[prodNombre]) productos[prodNombre] = { cant: 0, monto: 0 };
-      productos[prodNombre].cant += Number(v.cantidad) || 0;
-      productos[prodNombre].monto += Number(v.monto) || 0;
+      if (!productos[prodNombre]) productos[prodNombre] = { pedidos: 0, unidades: 0 };
+      productos[prodNombre].pedidos += 1;
+      productos[prodNombre].unidades += cant;
 
       const celdaAsesor = usuarioActivo.rol === "admin" ? `<td><span class="pill">${v.asesor}</span></td>` : "";
       tbodyDetalle.innerHTML += `
@@ -451,27 +450,28 @@
           ${celdaAsesor}
           <td>${v.cliente}</td>
           <td>${prodNombre}</td>
-          <td class="num">${v.cantidad}</td>
-          <td class="num"><strong>$${(Number(v.monto) || 0).toFixed(2)}</strong></td>
+          <td class="num"><strong>${cant}</strong></td>
         </tr>`;
     });
 
-    document.getElementById("kpiHoy").textContent = `$${montoHoy.toFixed(2)}`;
-    document.getElementById("kpiHoyPedidos").textContent = `${pedidosHoy} pedido(s) hoy`;
-    document.getElementById("kpiMes").textContent = `$${montoMes.toFixed(2)}`;
-    document.getElementById("kpiMesPedidos").textContent = `${datos.length} pedido(s) en el mes`;
-    document.getElementById("kpiUnidades").textContent = unidadesMes;
+    const totalProductos = Object.keys(productos).length;
+
+    document.getElementById("kpiHoyPedidos").textContent = pedidosHoy;
+    document.getElementById("kpiHoyUnidades").textContent = `${unidadesHoy} unidad(es) hoy`;
+    document.getElementById("kpiMesPedidos").textContent = datos.length;
+    document.getElementById("kpiMesUnidades").textContent = `${unidadesMes} unidad(es) en el mes`;
+    document.getElementById("kpiProductos").textContent = totalProductos;
 
     const tbodyProd = document.getElementById("tablaProductos");
     tbodyProd.innerHTML = "";
     Object.entries(productos)
-      .sort((a, b) => b[1].cant - a[1].cant)
+      .sort((a, b) => b[1].unidades - a[1].unidades)
       .forEach(([nombre, info]) => {
         tbodyProd.innerHTML += `
           <tr>
             <td><strong>${nombre}</strong></td>
-            <td class="num">${info.cant}</td>
-            <td class="num">$${info.monto.toFixed(2)}</td>
+            <td class="num">${info.pedidos}</td>
+            <td class="num"><strong>${info.unidades}</strong></td>
           </tr>`;
       });
   }
