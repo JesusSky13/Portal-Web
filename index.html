@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v1.5</title>
+  <title>Portal de Ventas — v1.6</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -147,7 +147,7 @@
     /* KPI GRID */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
       margin-bottom: 28px;
     }
@@ -228,7 +228,7 @@
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge badge-demo">Modo Muestra</span>
-          <span class="badge badge-version" id="etiquetaVersion">v1.5</span>
+          <span class="badge badge-version" id="etiquetaVersion">v1.6</span>
         </div>
       </div>
       <div class="controls">
@@ -244,18 +244,13 @@
     <div class="kpi-grid">
       <div class="card">
         <div class="kpi-label">Ventas de Hoy</div>
-        <div class="kpi-value" id="kpiHoyPedidos">0</div>
-        <div class="kpi-sub" id="kpiHoyUnidades">0 unidades hoy</div>
+        <div class="kpi-value" id="kpiHoyVentas">0</div>
+        <div class="kpi-sub" id="kpiHoyPromos">0 promociones hoy</div>
       </div>
       <div class="card">
         <div class="kpi-label">Ventas del Mes</div>
-        <div class="kpi-value" id="kpiMesPedidos">0</div>
-        <div class="kpi-sub" id="kpiMesUnidades">0 unidades en el mes</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Productos Activos</div>
-        <div class="kpi-value" id="kpiProductos">0</div>
-        <div class="kpi-sub">Con ventas en el mes</div>
+        <div class="kpi-value" id="kpiMesVentas">0</div>
+        <div class="kpi-sub" id="kpiMesPromos">0 promociones en el mes</div>
       </div>
     </div>
 
@@ -263,14 +258,14 @@
     <div class="section-grid">
       <!-- RESUMEN POR PRODUCTO -->
       <div class="card">
-        <div class="card-title">Unidades por Producto</div>
+        <div class="card-title">Promociones por Producto</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Producto</th>
-                <th class="num">Pedidos</th>
-                <th class="num">Unidades</th>
+                <th class="num">Ventas</th>
+                <th class="num">Promociones</th>
               </tr>
             </thead>
             <tbody id="tablaProductos"></tbody>
@@ -289,7 +284,7 @@
                 <th id="colAsesorHeader">Asesor</th>
                 <th>Cliente</th>
                 <th>Producto</th>
-                <th class="num">Unidades</th>
+                <th class="num">Promos</th>
               </tr>
             </thead>
             <tbody id="tablaDetalle"></tbody>
@@ -301,8 +296,7 @@
 </div>
 
 <script>
-  // Versión del código (se actualiza en cada entrega)
-  const VERSION_CODIGO = "v1.5";
+  const VERSION_CODIGO = "v1.6";
   const CLAVE_SESION = "portal_ventas_sesion_activa";
 
   function obtenerFechaHoyLocal() {
@@ -323,18 +317,18 @@
 
   const HOJAS_DEMO = {
     "Noviembre 2026": [
-      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", producto: "Glyconorm", cantidad: 2 },
-      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", producto: "Cardiox", cantidad: 3 },
-      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", producto: "Flexacil", cantidad: 1 },
-      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", producto: "Papaya Cleanse", cantidad: 2 }
+      { fecha: "2026-11-05", asesor: "Saida Flexa", cliente: "Carlos Méndez", producto: "Glyconorm", promociones: 2 },
+      { fecha: "2026-11-12", asesor: "Kehismer", cliente: "María Fernanda", producto: "Cardiox", promociones: 1 },
+      { fecha: "2026-11-18", asesor: "Juan Carlos", cliente: "Luis Alberto", producto: "Flexacil", promociones: 1 },
+      { fecha: "2026-11-24", asesor: "Saida Flexa", cliente: "Ana Sofía", producto: "Glyconorm", promociones: 2 }
     ],
     "Diciembre 2026": [
-      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", producto: "Glyconorm", cantidad: 2 },
-      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", producto: "Calmano", cantidad: 1 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", producto: "Cardiox", cantidad: 3 },
-      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", producto: "Glyconorm", cantidad: 1 },
-      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", producto: "Alphaman", cantidad: 2 },
-      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", producto: "Zeaxan", cantidad: 2 }
+      { fecha: "2026-12-01", asesor: "Saida Flexa", cliente: "Pedro Gómez", producto: "Glyconorm", promociones: 1 },
+      { fecha: "2026-12-01", asesor: "Kehismer", cliente: "Elena Torres", producto: "Cardiox", promociones: 1 },
+      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Jorge Rivas", producto: "Glyconorm", promociones: 2 },
+      { fecha: hoyStr, asesor: "Saida Flexa", cliente: "Lucía Paredes", producto: "Glyconorm", promociones: 1 },
+      { fecha: hoyStr, asesor: "Kehismer", cliente: "Roberto Díaz", producto: "Cardiox", promociones: 2 },
+      { fecha: hoyStr, asesor: "Juan Carlos", cliente: "Carmen Silva", producto: "Flexacil", promociones: 1 }
     ]
   };
 
@@ -455,8 +449,8 @@
       usuarioActivo.rol !== "admin" || asesorSel === "TODOS" || v.asesor === asesorSel
     );
 
-    let pedidosHoy = 0, unidadesHoy = 0;
-    let unidadesMes = 0;
+    let ventasHoy = 0, promosHoy = 0;
+    let promosMes = 0;
     const productos = {};
     const tbodyDetalle = document.getElementById("tablaDetalle");
     tbodyDetalle.innerHTML = "";
@@ -464,18 +458,18 @@
     const datosOrdenados = [...datos].reverse();
 
     datosOrdenados.forEach(v => {
-      const cant = Number(v.cantidad) || 0;
-      unidadesMes += cant;
+      const promos = Number(v.promociones) || 0;
+      promosMes += promos;
 
       if (v.fecha === hoyStr) {
-        pedidosHoy++;
-        unidadesHoy += cant;
+        ventasHoy++;
+        promosHoy += promos;
       }
 
       const prodNombre = v.producto || "Sin especificar";
-      if (!productos[prodNombre]) productos[prodNombre] = { pedidos: 0, unidades: 0 };
-      productos[prodNombre].pedidos += 1;
-      productos[prodNombre].unidades += cant;
+      if (!productos[prodNombre]) productos[prodNombre] = { ventas: 0, promos: 0 };
+      productos[prodNombre].ventas += 1;
+      productos[prodNombre].promos += promos;
 
       const celdaAsesor = usuarioActivo.rol === "admin" ? `<td><span class="pill">${v.asesor}</span></td>` : "";
       tbodyDetalle.innerHTML += `
@@ -484,28 +478,25 @@
           ${celdaAsesor}
           <td>${v.cliente}</td>
           <td>${prodNombre}</td>
-          <td class="num"><strong>${cant}</strong></td>
+          <td class="num"><strong>${promos}</strong></td>
         </tr>`;
     });
 
-    const totalProductos = Object.keys(productos).length;
-
-    document.getElementById("kpiHoyPedidos").textContent = pedidosHoy;
-    document.getElementById("kpiHoyUnidades").textContent = `${unidadesHoy} unidad(es) hoy`;
-    document.getElementById("kpiMesPedidos").textContent = datos.length;
-    document.getElementById("kpiMesUnidades").textContent = `${unidadesMes} unidad(es) en el mes`;
-    document.getElementById("kpiProductos").textContent = totalProductos;
+    document.getElementById("kpiHoyVentas").textContent = ventasHoy;
+    document.getElementById("kpiHoyPromos").textContent = `${promosHoy} promoción(es) hoy`;
+    document.getElementById("kpiMesVentas").textContent = datos.length;
+    document.getElementById("kpiMesPromos").textContent = `${promosMes} promoción(es) en el mes`;
 
     const tbodyProd = document.getElementById("tablaProductos");
     tbodyProd.innerHTML = "";
     Object.entries(productos)
-      .sort((a, b) => b[1].unidades - a[1].unidades)
+      .sort((a, b) => b[1].promos - a[1].promos)
       .forEach(([nombre, info]) => {
         tbodyProd.innerHTML += `
           <tr>
             <td><strong>${nombre}</strong></td>
-            <td class="num">${info.pedidos}</td>
-            <td class="num"><strong>${info.unidades}</strong></td>
+            <td class="num">${info.ventas}</td>
+            <td class="num"><strong>${info.promos}</strong></td>
           </tr>`;
       });
   }
