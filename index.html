@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v2.5</title>
+  <title>Portal de Ventas — v2.7</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -31,7 +31,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 32px 20px; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 32px 20px; }
     .hidden { display: none !important; }
 
     /* LOGIN */
@@ -187,11 +187,11 @@
     /* SECTIONS & TABLES */
     .section-grid {
       display: grid;
-      grid-template-columns: 1fr 2.15fr;
+      grid-template-columns: 1fr 2.65fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 960px) { .section-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) { .section-grid { grid-template-columns: 1fr; } }
 
     .users-grid {
       display: grid;
@@ -216,8 +216,8 @@
     .search-box {
       position: relative;
       flex: 1;
-      min-width: 220px;
-      max-width: 300px;
+      min-width: 240px;
+      max-width: 340px;
     }
     .search-box input {
       margin-bottom: 0;
@@ -241,7 +241,7 @@
     td { padding: 12px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .dni-cell {
+    .dni-cell, .cod-cell {
       font-variant-numeric: tabular-nums;
       color: var(--text-muted);
       font-size: 12.5px;
@@ -323,7 +323,7 @@
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v2.5</span>
+          <span class="badge badge-version" id="etiquetaVersion">v2.7</span>
         </div>
       </div>
       <div class="controls">
@@ -359,7 +359,7 @@
 
       <div class="section-grid">
         <div class="card">
-          <div class="card-title">Promociones por Producto</div>
+          <div class="card-title">Promociones de productos por mes</div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -378,7 +378,7 @@
           <div class="card-header-flex">
             <div class="card-title" id="tituloRegistro">Registro de Ventas</div>
             <div class="search-box">
-              <input type="search" id="buscadorCliente" placeholder="Buscar por cliente, DNI o producto..." oninput="filtrarTablaDetalle()">
+              <input type="search" id="buscadorCliente" placeholder="Buscar cliente, DNI, orden, envío..." oninput="filtrarTablaDetalle()">
             </div>
           </div>
           <div class="table-wrap">
@@ -389,6 +389,9 @@
                   <th id="colAsesorHeader">Asesor</th>
                   <th>Cliente</th>
                   <th>DNI</th>
+                  <th>Estatus envío</th>
+                  <th>N° Orden</th>
+                  <th>Cód. envío</th>
                   <th>Producto / Pedido</th>
                   <th id="colClaveHeader" class="hidden">Clave</th>
                   <th class="num">Promos</th>
@@ -458,11 +461,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v2.5";
+  var VERSION_CODIGO = "v2.7";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v25";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v25";
+  var CLAVE_SESION = "portal_ventas_sesion_v27";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v27";
 
   function obtenerFechaHoyLocal() {
     var d = new Date();
@@ -584,8 +587,8 @@
 
     var buscador = document.getElementById("buscadorCliente");
     buscador.placeholder = usuarioActivo.rol === "admin"
-      ? "Buscar por cliente, DNI, clave o producto..."
-      : "Buscar por cliente, DNI o producto...";
+      ? "Buscar cliente, DNI, orden, envío, clave..."
+      : "Buscar cliente, DNI, orden, envío o producto...";
 
     cargarMes("", false);
   }
@@ -1007,6 +1010,9 @@
       if (!termino) return true;
       var cliente = (v.cliente || "").toLowerCase();
       var dni = String(v.dni || "").toLowerCase();
+      var estatusEnvio = (v.estatusEnvio || "").toLowerCase();
+      var numOrden = String(v.numOrden || "").toLowerCase();
+      var codEnvio = String(v.codEnvio || "").toLowerCase();
       var producto = (v.producto || "").toLowerCase();
       var detalle = (v.detallePedido || "").toLowerCase();
       var asesor = (v.asesor || "").toLowerCase();
@@ -1015,6 +1021,9 @@
       return (
         cliente.indexOf(termino) !== -1 ||
         dni.indexOf(termino) !== -1 ||
+        estatusEnvio.indexOf(termino) !== -1 ||
+        numOrden.indexOf(termino) !== -1 ||
+        codEnvio.indexOf(termino) !== -1 ||
         producto.indexOf(termino) !== -1 ||
         detalle.indexOf(termino) !== -1 ||
         (esAdmin && (asesor.indexOf(termino) !== -1 || clave4.indexOf(termino) !== -1))
@@ -1026,7 +1035,7 @@
       : "Registro de Ventas";
 
     if (coincidencias.length === 0) {
-      var colSpan = esAdmin ? 7 : 5;
+      var colSpan = esAdmin ? 10 : 8;
       tbodyDetalle.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty-row">No se encontraron ventas para "' + escaparHtml(termino) + '".</td></tr>';
       return;
     }
@@ -1051,6 +1060,9 @@
           celdaAsesor +
           "<td><strong>" + escaparHtml(v.cliente) + "</strong></td>" +
           '<td class="dni-cell">' + escaparHtml(v.dni || "—") + "</td>" +
+          '<td><span class="pill">' + escaparHtml(v.estatusEnvio || "—") + "</span></td>" +
+          '<td class="cod-cell">' + escaparHtml(v.numOrden || "—") + "</td>" +
+          '<td class="cod-cell">' + escaparHtml(v.codEnvio || "—") + "</td>" +
           "<td><strong>" + escaparHtml(prodNombre) + "</strong>" + subDetalle + "</td>" +
           celdaClave +
           '<td class="num"><strong>' + promos + "</strong></td>" +
