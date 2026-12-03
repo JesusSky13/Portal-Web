@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v2.4</title>
+  <title>Portal de Ventas — v2.5</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -323,7 +323,7 @@
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v2.4</span>
+          <span class="badge badge-version" id="etiquetaVersion">v2.5</span>
         </div>
       </div>
       <div class="controls">
@@ -458,11 +458,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v2.4";
+  var VERSION_CODIGO = "v2.5";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v24";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v24";
+  var CLAVE_SESION = "portal_ventas_sesion_v25";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v25";
 
   function obtenerFechaHoyLocal() {
     var d = new Date();
@@ -651,14 +651,13 @@
     var hojas = Array.isArray(data.hojas) ? data.hojas : [];
 
     if (hojas.length > 0) {
-      selectMes.innerHTML = "";
-      hojas.forEach(function(h) {
-        var opt = document.createElement("option");
-        opt.value = h;
-        opt.textContent = h;
-        if (h === data.mes || h === mesSolicitado) opt.selected = true;
-        selectMes.appendChild(opt);
-      });
+      var opts = [];
+      for (var i = 0; i < hojas.length; i++) {
+        var h = hojas[i];
+        var sel = (h === data.mes || h === mesSolicitado) ? " selected" : "";
+        opts.push('<option value="' + escaparHtml(h) + '"' + sel + ">" + escaparHtml(h) + "</option>");
+      }
+      selectMes.innerHTML = opts.join("");
       if (data.mes) selectMes.value = data.mes;
     }
 
@@ -791,13 +790,14 @@
     var tbody = document.getElementById("tablaUsuarios");
     var contador = document.getElementById("contadorUsuarios");
     contador.textContent = usuariosCache.length + " usuario(s)";
-    tbody.innerHTML = "";
 
-    usuariosCache.forEach(function(u, idx) {
+    var filas = [];
+    for (var idx = 0; idx < usuariosCache.length; idx++) {
+      var u = usuariosCache[idx];
       var esAdminSelected = u.rol === "admin" ? "selected" : "";
       var esAsesorSelected = u.rol !== "admin" ? "selected" : "";
 
-      tbody.innerHTML +=
+      filas.push(
         "<tr>" +
           "<td><strong>" + escaparHtml(u.usuario) + "</strong></td>" +
           "<td>" + escaparHtml(u.nombre) + "</td>" +
@@ -816,8 +816,10 @@
               '<button type="button" class="btn-danger-sm" onclick="eliminarUsuario(' + idx + ')">Eliminar</button>' +
             "</div>" +
           "</td>" +
-        "</tr>";
-    });
+        "</tr>"
+      );
+    }
+    tbody.innerHTML = filas.join("");
   }
 
   function guardarCambiosUsuario(idx) {
@@ -919,17 +921,16 @@
       colClaveHeader.classList.remove("hidden");
       var valorActual = filtroAsesor.value || "TODOS";
       var unicos = {};
-      ventasMes.forEach(function(v) {
-        if (v.asesor) unicos[v.asesor] = true;
-      });
+      for (var i = 0; i < ventasMes.length; i++) {
+        var a = ventasMes[i].asesor;
+        if (a) unicos[a] = true;
+      }
       var asesores = Object.keys(unicos).sort();
-      filtroAsesor.innerHTML = '<option value="TODOS">Todos los asesores</option>';
-      asesores.forEach(function(a) {
-        var opt = document.createElement("option");
-        opt.value = a;
-        opt.textContent = a;
-        filtroAsesor.appendChild(opt);
-      });
+      var opts = ['<option value="TODOS">Todos los asesores</option>'];
+      for (var j = 0; j < asesores.length; j++) {
+        opts.push('<option value="' + escaparHtml(asesores[j]) + '">' + escaparHtml(asesores[j]) + "</option>");
+      }
+      filtroAsesor.innerHTML = opts.join("");
       filtroAsesor.value = asesores.indexOf(valorActual) !== -1 ? valorActual : "TODOS";
     } else {
       filtroAsesor.classList.add("hidden");
@@ -952,7 +953,8 @@
     var promosMes = 0;
     var productos = {};
 
-    ventasFiltradasRol.forEach(function(v) {
+    for (var i = 0; i < ventasFiltradasRol.length; i++) {
+      var v = ventasFiltradasRol[i];
       var promos = Number(v.promociones) || 0;
       promosMes += promos;
 
@@ -965,7 +967,7 @@
       if (!productos[prodNombre]) productos[prodNombre] = { ventas: 0, promos: 0 };
       productos[prodNombre].ventas += 1;
       productos[prodNombre].promos += promos;
-    });
+    }
 
     document.getElementById("kpiHoyVentas").textContent = ventasHoy;
     document.getElementById("kpiHoyPromos").textContent = promosHoy + " promoción(es) hoy";
@@ -973,18 +975,22 @@
     document.getElementById("kpiMesPromos").textContent = promosMes + " promoción(es) en el mes";
 
     var tbodyProd = document.getElementById("tablaProductos");
-    tbodyProd.innerHTML = "";
-    Object.keys(productos)
-      .sort(function(a, b) { return productos[b].promos - productos[a].promos; })
-      .forEach(function(nombre) {
-        var info = productos[nombre];
-        tbodyProd.innerHTML +=
-          "<tr>" +
-            "<td><strong>" + escaparHtml(nombre) + "</strong></td>" +
-            '<td class="num">' + info.ventas + "</td>" +
-            '<td class="num"><strong>' + info.promos + "</strong></td>" +
-          "</tr>";
-      });
+    var ordenProd = Object.keys(productos).sort(function(a, b) {
+      return productos[b].promos - productos[a].promos;
+    });
+    var filasProd = [];
+    for (var p = 0; p < ordenProd.length; p++) {
+      var nombre = ordenProd[p];
+      var info = productos[nombre];
+      filasProd.push(
+        "<tr>" +
+          "<td><strong>" + escaparHtml(nombre) + "</strong></td>" +
+          '<td class="num">' + info.ventas + "</td>" +
+          '<td class="num"><strong>' + info.promos + "</strong></td>" +
+        "</tr>"
+      );
+    }
+    tbodyProd.innerHTML = filasProd.join("");
 
     filtrarTablaDetalle();
   }
@@ -993,7 +999,6 @@
     var termino = (document.getElementById("buscadorCliente").value || "").trim().toLowerCase();
     var tbodyDetalle = document.getElementById("tablaDetalle");
     var tituloRegistro = document.getElementById("tituloRegistro");
-    tbodyDetalle.innerHTML = "";
 
     var esAdmin = usuarioActivo.rol === "admin";
     var datosOrdenados = ventasFiltradasRol.slice().reverse();
@@ -1026,7 +1031,9 @@
       return;
     }
 
-    coincidencias.forEach(function(v) {
+    var filas = [];
+    for (var i = 0; i < coincidencias.length; i++) {
+      var v = coincidencias[i];
       var promos = Number(v.promociones) || 0;
       var prodNombre = v.producto || "Sin especificar";
       var celdaAsesor = esAdmin ? '<td><span class="pill">' + escaparHtml(v.asesor) + "</span></td>" : "";
@@ -1038,7 +1045,7 @@
         ? '<span class="detalle-pedido">' + escaparHtml(v.detallePedido) + "</span>"
         : "";
 
-      tbodyDetalle.innerHTML +=
+      filas.push(
         "<tr>" +
           '<td style="white-space:nowrap; color:var(--text-muted)">' + escaparHtml(v.fecha) + "</td>" +
           celdaAsesor +
@@ -1047,8 +1054,10 @@
           "<td><strong>" + escaparHtml(prodNombre) + "</strong>" + subDetalle + "</td>" +
           celdaClave +
           '<td class="num"><strong>' + promos + "</strong></td>" +
-        "</tr>";
-    });
+        "</tr>"
+      );
+    }
+    tbodyDetalle.innerHTML = filas.join("");
   }
 
   function cerrarSesion() {
