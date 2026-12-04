@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v2.7</title>
+  <title>Portal de Ventas — v2.9</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -172,7 +172,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 20px;
     }
     .card {
       background: var(--surface);
@@ -183,6 +183,52 @@
     .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
     .kpi-value { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; }
     .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* CUADRO ESTADO DE VENTAS DEL MES */
+    .status-card {
+      margin-bottom: 24px;
+    }
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .status-total {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--badge-bg);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 13px;
+    }
+    .status-name {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+    .status-count {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
 
     /* SECTIONS & TABLES */
     .section-grid {
@@ -246,6 +292,13 @@
       color: var(--text-muted);
       font-size: 12.5px;
       white-space: nowrap;
+    }
+    .tel-cliente {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
     }
     .detalle-pedido {
       display: block;
@@ -323,7 +376,7 @@
         <div class="meta-badges">
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v2.7</span>
+          <span class="badge badge-version" id="etiquetaVersion">v2.9</span>
         </div>
       </div>
       <div class="controls">
@@ -357,6 +410,15 @@
         </div>
       </div>
 
+      <!-- CUADRO RESUMEN DE ESTADO DE VENTAS POR MES -->
+      <div class="card status-card">
+        <div class="status-header">
+          <div class="card-title" style="margin-bottom:0;">Estado de Ventas del Mes</div>
+          <div class="status-total" id="totalVentasEstadoMes">Total de ventas del mes: 0</div>
+        </div>
+        <div class="status-list" id="listaEstadoVentas"></div>
+      </div>
+
       <div class="section-grid">
         <div class="card">
           <div class="card-title">Promociones de productos por mes</div>
@@ -378,7 +440,7 @@
           <div class="card-header-flex">
             <div class="card-title" id="tituloRegistro">Registro de Ventas</div>
             <div class="search-box">
-              <input type="search" id="buscadorCliente" placeholder="Buscar cliente, DNI, orden, envío..." oninput="filtrarTablaDetalle()">
+              <input type="search" id="buscadorCliente" placeholder="Buscar cliente, teléfono, DNI, orden..." oninput="filtrarTablaDetalle()">
             </div>
           </div>
           <div class="table-wrap">
@@ -461,11 +523,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v2.7";
+  var VERSION_CODIGO = "v2.9";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v27";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v27";
+  var CLAVE_SESION = "portal_ventas_sesion_v29";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v29";
 
   function obtenerFechaHoyLocal() {
     var d = new Date();
@@ -487,6 +549,35 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function normalizarEstadoPedido(valor) {
+    var raw = String(valor || "").trim();
+    if (!raw) return "Sin registrar";
+
+    var limpio = raw
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+
+    if (limpio === "sin registrar" || limpio === "vacio" || limpio === "-") {
+      return "Sin registrar";
+    }
+    if (limpio === "registrada" || limpio === "registradas" || limpio === "registrado" || limpio === "registrados") {
+      return "Registradas";
+    }
+    if (limpio === "transito" || limpio === "en transito" || limpio === "en tránsito") {
+      return "Transito";
+    }
+    if (limpio === "en destino" || limpio === "destino") {
+      return "En destino";
+    }
+    if (limpio === "entregada" || limpio === "entregadas" || limpio === "entregado" || limpio === "entregados") {
+      return "Entregada";
+    }
+
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
   }
 
   var hoyStr = obtenerFechaHoyLocal();
@@ -587,8 +678,8 @@
 
     var buscador = document.getElementById("buscadorCliente");
     buscador.placeholder = usuarioActivo.rol === "admin"
-      ? "Buscar cliente, DNI, orden, envío, clave..."
-      : "Buscar cliente, DNI, orden, envío o producto...";
+      ? "Buscar cliente, tel, DNI, orden, envío..."
+      : "Buscar cliente, tel, DNI, orden o envío...";
 
     cargarMes("", false);
   }
@@ -943,6 +1034,44 @@
     }
   }
 
+  function renderizarEstadoVentasMes(ventas) {
+    var ordenBase = ["Sin registrar", "Registradas", "Transito", "En destino", "Entregada"];
+    var conteos = {
+      "Sin registrar": 0,
+      "Registradas": 0,
+      "Transito": 0,
+      "En destino": 0,
+      "Entregada": 0
+    };
+    var otrosEstados = [];
+
+    for (var i = 0; i < ventas.length; i++) {
+      var estadoLabel = normalizarEstadoPedido(ventas[i].estatusEnvio);
+      if (conteos[estadoLabel] === undefined) {
+        conteos[estadoLabel] = 0;
+        otrosEstados.push(estadoLabel);
+      }
+      conteos[estadoLabel] += 1;
+    }
+
+    document.getElementById("totalVentasEstadoMes").textContent =
+      "Total de ventas del mes: " + ventas.length;
+
+    var etiquetas = ordenBase.concat(otrosEstados);
+    var itemsHtml = [];
+    for (var j = 0; j < etiquetas.length; j++) {
+      var etiqueta = etiquetas[j];
+      itemsHtml.push(
+        '<div class="status-item">' +
+          '<span class="status-name">' + escaparHtml(etiqueta) + "</span>" +
+          '<span class="status-count">' + conteos[etiqueta] + "</span>" +
+        "</div>"
+      );
+    }
+
+    document.getElementById("listaEstadoVentas").innerHTML = itemsHtml.join("");
+  }
+
   function renderizar() {
     var filtroAsesor = document.getElementById("filtroAsesor");
     var asesorSel = (usuarioActivo.rol === "admin" && filtroAsesor.value) ? filtroAsesor.value : "TODOS";
@@ -977,6 +1106,8 @@
     document.getElementById("kpiMesVentas").textContent = ventasFiltradasRol.length;
     document.getElementById("kpiMesPromos").textContent = promosMes + " promoción(es) en el mes";
 
+    renderizarEstadoVentasMes(ventasFiltradasRol);
+
     var tbodyProd = document.getElementById("tablaProductos");
     var ordenProd = Object.keys(productos).sort(function(a, b) {
       return productos[b].promos - productos[a].promos;
@@ -1009,6 +1140,7 @@
     var coincidencias = datosOrdenados.filter(function(v) {
       if (!termino) return true;
       var cliente = (v.cliente || "").toLowerCase();
+      var telefono = String(v.telefono || "").toLowerCase();
       var dni = String(v.dni || "").toLowerCase();
       var estatusEnvio = (v.estatusEnvio || "").toLowerCase();
       var numOrden = String(v.numOrden || "").toLowerCase();
@@ -1020,6 +1152,7 @@
 
       return (
         cliente.indexOf(termino) !== -1 ||
+        telefono.indexOf(termino) !== -1 ||
         dni.indexOf(termino) !== -1 ||
         estatusEnvio.indexOf(termino) !== -1 ||
         numOrden.indexOf(termino) !== -1 ||
@@ -1050,6 +1183,10 @@
         ? '<td><span class="clave-pill">' + formatearClave4Digitos(v.clave) + "</span></td>"
         : "";
 
+      var subTel = v.telefono
+        ? '<span class="tel-cliente">' + escaparHtml(v.telefono) + "</span>"
+        : "";
+
       var subDetalle = v.detallePedido && v.detallePedido.toLowerCase() !== prodNombre.toLowerCase()
         ? '<span class="detalle-pedido">' + escaparHtml(v.detallePedido) + "</span>"
         : "";
@@ -1058,9 +1195,9 @@
         "<tr>" +
           '<td style="white-space:nowrap; color:var(--text-muted)">' + escaparHtml(v.fecha) + "</td>" +
           celdaAsesor +
-          "<td><strong>" + escaparHtml(v.cliente) + "</strong></td>" +
+          "<td><strong>" + escaparHtml(v.cliente) + "</strong>" + subTel + "</td>" +
           '<td class="dni-cell">' + escaparHtml(v.dni || "—") + "</td>" +
-          '<td><span class="pill">' + escaparHtml(v.estatusEnvio || "—") + "</span></td>" +
+          '<td><span class="pill">' + escaparHtml(v.estatusEnvio || "Sin registrar") + "</span></td>" +
           '<td class="cod-cell">' + escaparHtml(v.numOrden || "—") + "</td>" +
           '<td class="cod-cell">' + escaparHtml(v.codEnvio || "—") + "</td>" +
           "<td><strong>" + escaparHtml(prodNombre) + "</strong>" + subDetalle + "</td>" +
