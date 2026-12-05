@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v3.1</title>
+  <title>Portal de Ventas — v3.2</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -444,7 +444,7 @@
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge" id="limiteBadge" title="Límite de días de historial para asesores">Sin límite de días</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v3.1</span>
+          <span class="badge badge-version" id="etiquetaVersion">v3.2</span>
         </div>
       </div>
       <div class="controls">
@@ -629,11 +629,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v3.1";
+  var VERSION_CODIGO = "v3.2";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v31";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v31";
+  var CLAVE_SESION = "portal_ventas_sesion_v32";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v32";
 
   function normalizarRolCliente(rolRaw) {
     var r = String(rolRaw || "").trim().toLowerCase().replace(/\s+/g, "_");
@@ -845,8 +845,8 @@
     }
 
     var buscador = document.getElementById("buscadorCliente");
-    buscador.placeholder = usuarioActivo.rol === "admin"
-      ? "Buscar cliente, tel, DNI, orden, envío..."
+    buscador.placeholder = (usuarioActivo.rol === "admin" || usuarioActivo.rol === "jefe_ventas")
+      ? "Buscar cliente, tel, DNI, orden, envío, clave..."
       : "Buscar cliente, tel, DNI, orden o envío...";
 
     cargarMes("", false);
@@ -1487,6 +1487,7 @@
     var filtroAsesor = document.getElementById("filtroAsesor");
     var colAsesorHeader = document.getElementById("colAsesorHeader");
     var colClaveHeader = document.getElementById("colClaveHeader");
+    var puedeVerClaveYAsesor = usuarioActivo.rol === "admin" || usuarioActivo.rol === "jefe_ventas";
     var estaFueraDeVentas =
       !document.getElementById("seccionUsuarios").classList.contains("hidden") ||
       !document.getElementById("seccionEquipo").classList.contains("hidden");
@@ -1504,17 +1505,12 @@
     }
     asesoresConocidosMes = Object.keys(unicos).sort();
 
-    if (usuarioActivo.rol === "admin" || usuarioActivo.rol === "jefe_ventas") {
+    if (puedeVerClaveYAsesor) {
       if (!estaFueraDeVentas) {
         filtroAsesor.classList.remove("hidden");
       }
       colAsesorHeader.classList.remove("hidden");
-
-      if (usuarioActivo.rol === "admin") {
-        colClaveHeader.classList.remove("hidden");
-      } else {
-        colClaveHeader.classList.add("hidden");
-      }
+      colClaveHeader.classList.remove("hidden");
 
       var valorActual = filtroAsesor.value || "TODOS";
       var opts = ['<option value="TODOS">Todos los asesores</option>'];
@@ -1643,8 +1639,7 @@
     var tbodyDetalle = document.getElementById("tablaDetalle");
     var tituloRegistro = document.getElementById("tituloRegistro");
 
-    var esAdmin = usuarioActivo.rol === "admin";
-    var muestraColAsesor = esAdmin || usuarioActivo.rol === "jefe_ventas";
+    var muestraColAsesorYClave = usuarioActivo.rol === "admin" || usuarioActivo.rol === "jefe_ventas";
     var datosOrdenados = ventasFiltradasRol.slice().reverse();
 
     var coincidencias = datosOrdenados.filter(function(v) {
@@ -1658,7 +1653,7 @@
       var producto = (v.producto || "").toLowerCase();
       var detalle = (v.detallePedido || "").toLowerCase();
       var asesor = (v.asesor || "").toLowerCase();
-      var clave4 = esAdmin ? formatearClave4Digitos(v.clave).toLowerCase() : "";
+      var clave4 = muestraColAsesorYClave ? formatearClave4Digitos(v.clave).toLowerCase() : "";
 
       return (
         cliente.indexOf(termino) !== -1 ||
@@ -1669,8 +1664,8 @@
         codEnvio.indexOf(termino) !== -1 ||
         producto.indexOf(termino) !== -1 ||
         detalle.indexOf(termino) !== -1 ||
-        (muestraColAsesor && asesor.indexOf(termino) !== -1) ||
-        (esAdmin && clave4.indexOf(termino) !== -1)
+        (muestraColAsesorYClave && asesor.indexOf(termino) !== -1) ||
+        (muestraColAsesorYClave && clave4.indexOf(termino) !== -1)
       );
     });
 
@@ -1679,7 +1674,7 @@
       : "Registro de Ventas";
 
     if (coincidencias.length === 0) {
-      var colSpan = esAdmin ? 10 : (muestraColAsesor ? 9 : 8);
+      var colSpan = muestraColAsesorYClave ? 10 : 8;
       tbodyDetalle.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty-row">No se encontraron ventas para "' + escaparHtml(termino) + '".</td></tr>';
       return;
     }
@@ -1689,8 +1684,8 @@
       var v = coincidencias[i];
       var promos = Number(v.promociones) || 0;
       var prodNombre = v.producto || "Sin especificar";
-      var celdaAsesor = muestraColAsesor ? '<td><span class="pill">' + escaparHtml(v.asesor) + "</span></td>" : "";
-      var celdaClave = esAdmin
+      var celdaAsesor = muestraColAsesorYClave ? '<td><span class="pill">' + escaparHtml(v.asesor) + "</span></td>" : "";
+      var celdaClave = muestraColAsesorYClave
         ? '<td><span class="clave-pill">' + formatearClave4Digitos(v.clave) + "</span></td>"
         : "";
 
