@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v3.2</title>
+  <title>Portal de Ventas — v3.3</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -444,7 +444,7 @@
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge" id="limiteBadge" title="Límite de días de historial para asesores">Sin límite de días</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v3.2</span>
+          <span class="badge badge-version" id="etiquetaVersion">v3.3</span>
         </div>
       </div>
       <div class="controls">
@@ -629,11 +629,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v3.2";
+  var VERSION_CODIGO = "v3.3";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v32";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v32";
+  var CLAVE_SESION = "portal_ventas_sesion_v33";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v33";
 
   function normalizarRolCliente(rolRaw) {
     var r = String(rolRaw || "").trim().toLowerCase().replace(/\s+/g, "_");
