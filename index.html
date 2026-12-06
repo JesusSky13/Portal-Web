@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v3.3</title>
+  <title>Portal de Ventas — v3.4</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -444,7 +444,7 @@
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge" id="limiteBadge" title="Límite de días de historial para asesores">Sin límite de días</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v3.3</span>
+          <span class="badge badge-version" id="etiquetaVersion">v3.4</span>
         </div>
       </div>
       <div class="controls">
@@ -479,7 +479,7 @@
         </div>
       </div>
 
-      <!-- CUADRO RESUMEN DE ESTADO DE VENTAS POR MES -->
+      <!-- CUADRO RESUMEN DE ESTADO DE VENTAS DEL MES -->
       <div class="card status-card">
         <div class="status-header">
           <div class="card-title" style="margin-bottom:0;">Estado de Ventas del Mes</div>
@@ -629,11 +629,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v3.3";
+  var VERSION_CODIGO = "v3.4";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v33";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v33";
+  var CLAVE_SESION = "portal_ventas_sesion_v34";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v34";
 
   function normalizarRolCliente(rolRaw) {
     var r = String(rolRaw || "").trim().toLowerCase().replace(/\s+/g, "_");
@@ -713,6 +713,7 @@
   var limiteDiasGlobal = 0;
   var ventasMes = [];
   var ventasFiltradasRol = [];
+  var resumenMesRealAsesor = null;
 
   window.addEventListener("DOMContentLoaded", function() {
     document.title = "Portal de Ventas — " + VERSION_CODIGO;
@@ -1065,6 +1066,7 @@
       actualizarBadgeLimite();
     }
 
+    resumenMesRealAsesor = data.resumenMesReal || null;
     ventasMes = Array.isArray(data.ventas) ? data.ventas : [];
     document.getElementById("buscadorCliente").value = "";
     configurarVistaPorRol();
@@ -1606,10 +1608,18 @@
       productos[prodNombre].promos += promos;
     }
 
+    var totalVentasMesMostrar = (usuarioActivo.rol === "asesor" && resumenMesRealAsesor)
+      ? Number(resumenMesRealAsesor.ventas) || 0
+      : ventasFiltradasRol.length;
+
+    var totalPromosMesMostrar = (usuarioActivo.rol === "asesor" && resumenMesRealAsesor)
+      ? Number(resumenMesRealAsesor.promociones) || 0
+      : promosMes;
+
     document.getElementById("kpiHoyVentas").textContent = ventasHoy;
     document.getElementById("kpiHoyPromos").textContent = promosHoy + " promoción(es) hoy";
-    document.getElementById("kpiMesVentas").textContent = ventasFiltradasRol.length;
-    document.getElementById("kpiMesPromos").textContent = promosMes + " promoción(es) en el mes";
+    document.getElementById("kpiMesVentas").textContent = totalVentasMesMostrar;
+    document.getElementById("kpiMesPromos").textContent = totalPromosMesMostrar + " promoción(es) en el mes";
 
     renderizarEstadoVentasMes(ventasFiltradasRol);
 
