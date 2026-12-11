@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v3.5</title>
+  <title>Portal de Ventas — v3.6</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -20,6 +20,9 @@
       --danger-bg: #fef2f2;
       --success-bg: #ecfdf5;
       --success-text: #065f46;
+      --dot-rojo: #ef4444;
+      --dot-amarillo: #eab308;
+      --dot-verde: #22c55e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -220,6 +223,63 @@
     }
     .status-name { color: var(--text-main); font-weight: 500; }
     .status-count { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-main); }
+
+    /* SEMÁFORO SEMANAL JEFE DE VENTAS */
+    .meta-avance-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .semaforo-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-rojo { background-color: var(--dot-rojo); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16); }
+    .dot-amarillo { background-color: var(--dot-amarillo); box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.18); }
+    .dot-verde { background-color: var(--dot-verde); box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.18); }
+
+    .metas-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+    .meta-editor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+    .meta-editor-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+    .meta-editor-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .meta-editor-input {
+      width: 78px !important;
+      margin-bottom: 0 !important;
+      padding: 5px 8px !important;
+      font-size: 13px !important;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
 
     /* SECTIONS & TABLES */
     .section-grid {
@@ -444,7 +504,7 @@
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge" id="limiteBadge" title="Límite de días de historial para asesores">Sin límite de días</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v3.5</span>
+          <span class="badge badge-version" id="etiquetaVersion">v3.6</span>
         </div>
       </div>
       <div class="controls">
@@ -490,10 +550,11 @@
 
       <div class="section-grid">
         <div class="card">
-          <div class="card-title">Promociones de productos por mes</div>
+          <div class="card-title" id="tituloTarjetaLateral">Promociones de productos por mes</div>
+          <div id="subtituloSemanaJefe" class="card-subtitle hidden"></div>
           <div class="table-wrap">
             <table>
-              <thead>
+              <thead id="theadTarjetaLateral">
                 <tr>
                   <th>Producto</th>
                   <th class="num">Ventas</th>
@@ -611,17 +672,23 @@
     <div id="seccionEquipo" class="hidden">
       <div class="card" style="max-width: 680px;">
         <div class="card-title">Asesores a mi Cargo</div>
-        <p class="card-subtitle">Marca o desmarca los asesores a tu cargo, o agrega uno nuevo.</p>
+        <p class="card-subtitle">Marca o desmarca los asesores a tu cargo, configura su meta semanal (domingo a sábado) o agrega uno nuevo.</p>
 
         <div id="listaCheckboxesJefe" class="checklist-asesores"></div>
 
         <div class="row-inline" style="margin-bottom: 12px;">
           <input type="text" id="inputAgregarAsesor" placeholder="Nombre de asesor adicional (opcional)">
           <button type="button" id="btnAgregarAsesorCargo" onclick="agregarAsesorCargoManual()">Agregar nombre</button>
-          <button type="button" class="btn-ghost" id="btnGuardarEquipoChecklist" onclick="guardarEquipoDesdeChecklist()">Guardar selección</button>
+          <button type="button" class="btn-ghost" id="btnGuardarEquipoChecklist" onclick="guardarEquipoDesdeChecklist()">Guardar equipo y metas</button>
         </div>
 
         <div class="chips-wrap" id="listaChipsEquipo"></div>
+
+        <div style="margin-top: 18px;">
+          <label>Meta semanal por asesor (predeterminada: 15)</label>
+          <div id="listaMetasEditorJefe" class="metas-editor-list"></div>
+        </div>
+
         <div id="msgEquipo" class="feedback-msg"></div>
       </div>
     </div>
@@ -629,11 +696,12 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v3.5";
+  var VERSION_CODIGO = "v3.6";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v35";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v35";
+  var CLAVE_SESION = "portal_ventas_sesion_v36";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v36";
+  var META_SEMANAL_DEFAULT = 15;
 
   function normalizarRolCliente(rolRaw) {
     var r = String(rolRaw || "").trim().toLowerCase().replace(/\s+/g, "_");
@@ -644,12 +712,35 @@
     return "asesor";
   }
 
-  function obtenerFechaHoyLocal() {
-    var d = new Date();
+  function normalizarClaveAsesor(nombre) {
+    return String(nombre || "")
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ");
+  }
+
+  function formatearFechaLocal(d) {
     var yyyy = d.getFullYear();
     var mm = String(d.getMonth() + 1).padStart(2, "0");
     var dd = String(d.getDate()).padStart(2, "0");
     return yyyy + "-" + mm + "-" + dd;
+  }
+
+  function obtenerFechaHoyLocal() {
+    return formatearFechaLocal(new Date());
+  }
+
+  function obtenerRangoSemanaActualDomSab() {
+    var hoy = new Date();
+    var diaSemana = hoy.getDay(); // 0 = domingo, 6 = sábado
+    var domingo = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - diaSemana);
+    var sabado = new Date(domingo.getFullYear(), domingo.getMonth(), domingo.getDate() + 6);
+    return {
+      inicio: formatearFechaLocal(domingo),
+      fin: formatearFechaLocal(sabado)
+    };
   }
 
   function obtenerFechaCorteLocal(limiteDias) {
@@ -657,10 +748,7 @@
     if (isNaN(n) || n <= 0) return "";
     var d = new Date();
     d.setDate(d.getDate() - n);
-    var yyyy = d.getFullYear();
-    var mm = String(d.getMonth() + 1).padStart(2, "0");
-    var dd = String(d.getDate()).padStart(2, "0");
-    return yyyy + "-" + mm + "-" + dd;
+    return formatearFechaLocal(d);
   }
 
   function formatearClave4Digitos(valor) {
@@ -706,6 +794,32 @@
     return raw.charAt(0).toUpperCase() + raw.slice(1);
   }
 
+  function obtenerMetaAsesor(nombreAsesor) {
+    var mapa = usuarioActivo && usuarioActivo.metasSemanales ? usuarioActivo.metasSemanales : {};
+    var clave = normalizarClaveAsesor(nombreAsesor);
+    var val = parseInt(mapa[clave], 10);
+    if (!isNaN(val) && val >= 1 && val <= 999) {
+      return val;
+    }
+    return META_SEMANAL_DEFAULT;
+  }
+
+  function obtenerClaseSemaforo(avance, meta) {
+    var m = Number(meta) || META_SEMANAL_DEFAULT;
+    var a = Number(avance) || 0;
+    var ratio = m > 0 ? a / m : 0;
+    if (ratio >= 0.75) return "dot-verde";
+    if (ratio >= 0.50) return "dot-amarillo";
+    return "dot-rojo";
+  }
+
+  function describirSemaforo(avance, meta) {
+    var cls = obtenerClaseSemaforo(avance, meta);
+    if (cls === "dot-verde") return "3/4 o más de la meta";
+    if (cls === "dot-amarillo") return "1/2 de la meta";
+    return "Menos de 1/2 de la meta";
+  }
+
   var hoyStr = obtenerFechaHoyLocal();
   var usuarioActivo = null;
   var usuariosCache = [];
@@ -726,6 +840,9 @@
         if (perfil && perfil.usuario && perfil.rol) {
           perfil.rol = normalizarRolCliente(perfil.rol);
           perfil.asesoresCargo = Array.isArray(perfil.asesoresCargo) ? perfil.asesoresCargo : [];
+          perfil.metasSemanales = (perfil.metasSemanales && typeof perfil.metasSemanales === "object")
+            ? perfil.metasSemanales
+            : {};
           activarDashboard(perfil);
         }
       }
@@ -779,6 +896,7 @@
 
         data.usuario.rol = normalizarRolCliente(data.usuario.rol);
         data.usuario.asesoresCargo = Array.isArray(data.usuario.asesoresCargo) ? data.usuario.asesoresCargo : [];
+        data.usuario.metasSemanales = {};
         sessionStorage.setItem(CLAVE_SESION, JSON.stringify(data.usuario));
         activarDashboard(data.usuario);
       })
@@ -1064,6 +1182,13 @@
     if (data.limiteDiasAsesor !== undefined) {
       limiteDiasGlobal = parseInt(data.limiteDiasAsesor, 10) || 0;
       actualizarBadgeLimite();
+    }
+
+    if (usuarioActivo.rol === "jefe_ventas") {
+      usuarioActivo.metasSemanales = (data.metasSemanales && typeof data.metasSemanales === "object")
+        ? data.metasSemanales
+        : {};
+      sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuarioActivo));
     }
 
     resumenMesRealAsesor = data.resumenMesReal || null;
@@ -1383,6 +1508,65 @@
       });
   }
 
+  function leerMetasEditadasJefe(listaBaseAsesores) {
+    var actuales = (usuarioActivo && usuarioActivo.metasSemanales) ? usuarioActivo.metasSemanales : {};
+    var mapa = {};
+    var clavesActuales = Object.keys(actuales);
+    for (var i = 0; i < clavesActuales.length; i++) {
+      var k = clavesActuales[i];
+      var v = parseInt(actuales[k], 10);
+      if (!isNaN(v) && v >= 1 && v <= 999) {
+        mapa[k] = v;
+      }
+    }
+
+    var inputs = document.querySelectorAll(".meta-editor-input");
+    for (var j = 0; j < inputs.length; j++) {
+      var nom = String(inputs[j].getAttribute("data-asesor") || "").trim();
+      if (!nom) continue;
+      var parsed = parseInt(inputs[j].value, 10);
+      var valFinal = (!isNaN(parsed) && parsed >= 1 && parsed <= 999) ? parsed : META_SEMANAL_DEFAULT;
+      mapa[normalizarClaveAsesor(nom)] = valFinal;
+    }
+
+    if (Array.isArray(listaBaseAsesores)) {
+      for (var m = 0; m < listaBaseAsesores.length; m++) {
+        var cNom = normalizarClaveAsesor(listaBaseAsesores[m]);
+        if (cNom && !mapa[cNom]) {
+          mapa[cNom] = META_SEMANAL_DEFAULT;
+        }
+      }
+    }
+
+    return mapa;
+  }
+
+  function renderizarEditorMetasJefe(cargo) {
+    var contMetas = document.getElementById("listaMetasEditorJefe");
+    if (!contMetas) return;
+
+    if (!cargo || cargo.length === 0) {
+      contMetas.innerHTML = '<span style="font-size:12.5px; color:var(--text-muted);">Agrega o selecciona asesores para configurar sus metas semanales.</span>';
+      return;
+    }
+
+    var filas = [];
+    for (var i = 0; i < cargo.length; i++) {
+      var nom = cargo[i];
+      var metaActual = obtenerMetaAsesor(nom);
+      filas.push(
+        '<div class="meta-editor-row">' +
+          '<span class="meta-editor-name">' + escaparHtml(nom) + "</span>" +
+          '<span class="meta-editor-input-wrap">' +
+            "<span>Meta:</span>" +
+            '<input type="number" min="1" max="999" step="1" class="meta-editor-input" data-asesor="' + escaparHtml(nom) + '" value="' + metaActual + '">' +
+          "</span>" +
+        "</div>"
+      );
+    }
+    contMetas.innerHTML = filas.join("");
+  }
+
   function renderizarEquipoJefe() {
     var cargo = Array.isArray(usuarioActivo.asesoresCargo) ? usuarioActivo.asesoresCargo : [];
     var contChecks = document.getElementById("listaCheckboxesJefe");
@@ -1392,19 +1576,20 @@
 
     if (cargo.length === 0) {
       chipsCont.innerHTML = '<span style="font-size:13px; color:var(--text-muted);">Aún no tienes asesores asignados a tu cargo.</span>';
-      return;
+    } else {
+      var htmlChips = [];
+      for (var j = 0; j < cargo.length; j++) {
+        htmlChips.push(
+          '<span class="chip-asesor">' +
+            escaparHtml(cargo[j]) +
+            '<button type="button" class="chip-remove" title="Quitar asesor" onclick="quitarAsesorCargo(' + j + ')">×</button>' +
+          "</span>"
+        );
+      }
+      chipsCont.innerHTML = htmlChips.join("");
     }
 
-    var htmlChips = [];
-    for (var j = 0; j < cargo.length; j++) {
-      htmlChips.push(
-        '<span class="chip-asesor">' +
-          escaparHtml(cargo[j]) +
-          '<button type="button" class="chip-remove" title="Quitar asesor" onclick="quitarAsesorCargo(' + j + ')">×</button>' +
-        "</span>"
-      );
-    }
-    chipsCont.innerHTML = htmlChips.join("");
+    renderizarEditorMetasJefe(cargo);
   }
 
   function agregarAsesorCargoManual() {
@@ -1424,31 +1609,38 @@
     if (!existe) {
       seleccionados.push(nombre);
     }
+    var metasActualizadas = leerMetasEditadasJefe(seleccionados);
     inp.value = "";
-    guardarEquipoJefeRemoto(seleccionados, 'Asesor "' + nombre + '" agregado a tu cargo.');
+    guardarEquipoJefeRemoto(seleccionados, metasActualizadas, 'Asesor "' + nombre + '" agregado a tu cargo.');
   }
 
   function guardarEquipoDesdeChecklist() {
     var seleccionados = leerCheckboxesMarcados("listaCheckboxesJefe");
-    guardarEquipoJefeRemoto(seleccionados, "Equipo actualizado (" + seleccionados.length + " asesor(es) a cargo).");
+    var metasActualizadas = leerMetasEditadasJefe(seleccionados);
+    guardarEquipoJefeRemoto(
+      seleccionados,
+      metasActualizadas,
+      "Equipo y metas semanales guardados (" + seleccionados.length + " asesor(es))."
+    );
   }
 
   function quitarAsesorCargo(idx) {
     var actual = Array.isArray(usuarioActivo.asesoresCargo) ? usuarioActivo.asesoresCargo.slice() : [];
     var quitado = actual[idx];
     if (!quitado) return;
+    var metasActualizadas = leerMetasEditadasJefe(actual);
     actual.splice(idx, 1);
-    guardarEquipoJefeRemoto(actual, 'Asesor "' + quitado + '" quitado de tu cargo.');
+    guardarEquipoJefeRemoto(actual, metasActualizadas, 'Asesor "' + quitado + '" quitado de tu cargo.');
   }
 
-  function guardarEquipoJefeRemoto(nuevaLista, textoExito) {
+  function guardarEquipoJefeRemoto(nuevaLista, metasMapa, textoExito) {
     var msg = document.getElementById("msgEquipo");
     var btnAdd = document.getElementById("btnAgregarAsesorCargo");
     var btnSave = document.getElementById("btnGuardarEquipoChecklist");
     btnAdd.disabled = true;
     btnSave.disabled = true;
     msg.className = "feedback-msg";
-    msg.textContent = "Guardando equipo...";
+    msg.textContent = "Guardando equipo y metas...";
 
     fetch(API_URL, {
       method: "POST",
@@ -1456,7 +1648,8 @@
       body: JSON.stringify({
         accion: "actualizar_equipo_jefe",
         usuario: usuarioActivo.usuario,
-        asesoresCargo: nuevaLista
+        asesoresCargo: nuevaLista,
+        metasSemanales: metasMapa || {}
       })
     })
       .then(function(res) { return res.json(); })
@@ -1469,13 +1662,15 @@
           return;
         }
         usuarioActivo.asesoresCargo = Array.isArray(data.asesoresCargo) ? data.asesoresCargo : nuevaLista;
+        usuarioActivo.metasSemanales = (data.metasSemanales && typeof data.metasSemanales === "object")
+          ? data.metasSemanales
+          : (metasMapa || {});
         sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuarioActivo));
         sessionStorage.removeItem(CLAVE_CACHE_MESES);
         renderizarEquipoJefe();
+        renderizar();
         msg.className = "feedback-msg msg-ok";
         msg.textContent = textoExito;
-        var mes = document.getElementById("selectMes").value;
-        cargarMes(mes, true);
       })
       .catch(function() {
         btnAdd.disabled = false;
@@ -1571,6 +1766,100 @@
     document.getElementById("listaEstadoVentas").innerHTML = itemsHtml.join("");
   }
 
+  function renderizarTarjetaLateral() {
+    var titulo = document.getElementById("tituloTarjetaLateral");
+    var subtitulo = document.getElementById("subtituloSemanaJefe");
+    var thead = document.getElementById("theadTarjetaLateral");
+    var tbody = document.getElementById("tablaProductos");
+
+    if (usuarioActivo && usuarioActivo.rol === "jefe_ventas") {
+      var rango = obtenerRangoSemanaActualDomSab();
+      titulo.textContent = "Ventas semanales del equipo";
+      subtitulo.textContent = "Semana dom–sáb: " + rango.inicio + " al " + rango.fin;
+      subtitulo.classList.remove("hidden");
+      thead.innerHTML =
+        "<tr>" +
+          "<th>Asesor</th>" +
+          '<th class="num">Meta semanal</th>' +
+        "</tr>";
+
+      var equipo = Array.isArray(usuarioActivo.asesoresCargo) ? usuarioActivo.asesoresCargo : [];
+      if (equipo.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2" class="empty-row">Asigna asesores en "Mi equipo".</td></tr>';
+        return;
+      }
+
+      var conteosSemana = {};
+      for (var i = 0; i < ventasMes.length; i++) {
+        var v = ventasMes[i];
+        if (!v.fecha || v.fecha < rango.inicio || v.fecha > rango.fin) continue;
+        var claveAsesor = normalizarClaveAsesor(v.asesor);
+        if (!claveAsesor) continue;
+        conteosSemana[claveAsesor] = (conteosSemana[claveAsesor] || 0) + 1;
+      }
+
+      var filasJefe = [];
+      for (var j = 0; j < equipo.length; j++) {
+        var nombreAsesor = equipo[j];
+        var avance = conteosSemana[normalizarClaveAsesor(nombreAsesor)] || 0;
+        var meta = obtenerMetaAsesor(nombreAsesor);
+        var claseDot = obtenerClaseSemaforo(avance, meta);
+        var descDot = describirSemaforo(avance, meta);
+
+        filasJefe.push(
+          "<tr>" +
+            "<td><strong>" + escaparHtml(nombreAsesor) + "</strong></td>" +
+            '<td class="num">' +
+              '<span class="meta-avance-wrap">' +
+                "<strong>" + avance + "/" + meta + "</strong>" +
+                '<span class="semaforo-dot ' + claseDot + '" title="' + escaparHtml(descDot) + '"></span>' +
+              "</span>" +
+            "</td>" +
+          "</tr>"
+        );
+      }
+      tbody.innerHTML = filasJefe.join("");
+      return;
+    }
+
+    titulo.textContent = "Promociones de productos por mes";
+    subtitulo.classList.add("hidden");
+    subtitulo.textContent = "";
+    thead.innerHTML =
+      "<tr>" +
+        "<th>Producto</th>" +
+        '<th class="num">Ventas</th>' +
+        '<th class="num">Promociones</th>' +
+      "</tr>";
+
+    var productos = {};
+    for (var k = 0; k < ventasFiltradasRol.length; k++) {
+      var itemVenta = ventasFiltradasRol[k];
+      var promos = Number(itemVenta.promociones) || 0;
+      var prodNombre = itemVenta.producto || "Sin especificar";
+      if (!productos[prodNombre]) productos[prodNombre] = { ventas: 0, promos: 0 };
+      productos[prodNombre].ventas += 1;
+      productos[prodNombre].promos += promos;
+    }
+
+    var ordenProd = Object.keys(productos).sort(function(a, b) {
+      return productos[b].promos - productos[a].promos;
+    });
+    var filasProd = [];
+    for (var p = 0; p < ordenProd.length; p++) {
+      var nombre = ordenProd[p];
+      var info = productos[nombre];
+      filasProd.push(
+        "<tr>" +
+          "<td><strong>" + escaparHtml(nombre) + "</strong></td>" +
+          '<td class="num">' + info.ventas + "</td>" +
+          '<td class="num"><strong>' + info.promos + "</strong></td>" +
+        "</tr>"
+      );
+    }
+    tbody.innerHTML = filasProd.join("");
+  }
+
   function renderizar() {
     var filtroAsesor = document.getElementById("filtroAsesor");
     var puedeFiltrarAsesor = usuarioActivo.rol === "admin" || usuarioActivo.rol === "jefe_ventas";
@@ -1590,7 +1879,6 @@
     var ventasHoy = 0;
     var promosHoy = 0;
     var promosMes = 0;
-    var productos = {};
 
     for (var i = 0; i < ventasFiltradasRol.length; i++) {
       var v = ventasFiltradasRol[i];
@@ -1601,11 +1889,6 @@
         ventasHoy++;
         promosHoy += promos;
       }
-
-      var prodNombre = v.producto || "Sin especificar";
-      if (!productos[prodNombre]) productos[prodNombre] = { ventas: 0, promos: 0 };
-      productos[prodNombre].ventas += 1;
-      productos[prodNombre].promos += promos;
     }
 
     var totalVentasMesMostrar = (usuarioActivo.rol === "asesor" && resumenMesRealAsesor)
@@ -1622,25 +1905,7 @@
     document.getElementById("kpiMesPromos").textContent = totalPromosMesMostrar + " promoción(es) en el mes";
 
     renderizarEstadoVentasMes(ventasFiltradasRol);
-
-    var tbodyProd = document.getElementById("tablaProductos");
-    var ordenProd = Object.keys(productos).sort(function(a, b) {
-      return productos[b].promos - productos[a].promos;
-    });
-    var filasProd = [];
-    for (var p = 0; p < ordenProd.length; p++) {
-      var nombre = ordenProd[p];
-      var info = productos[nombre];
-      filasProd.push(
-        "<tr>" +
-          "<td><strong>" + escaparHtml(nombre) + "</strong></td>" +
-          '<td class="num">' + info.ventas + "</td>" +
-          '<td class="num"><strong>' + info.promos + "</strong></td>" +
-        "</tr>"
-      );
-    }
-    tbodyProd.innerHTML = filasProd.join("");
-
+    renderizarTarjetaLateral();
     filtrarTablaDetalle();
   }
 
