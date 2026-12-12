@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v3.6</title>
+  <title>Portal de Ventas — v3.7</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -187,6 +187,43 @@
     .kpi-value { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; }
     .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
+    /* TARJETA VENTAS DE HOY DIVIDIDA PARA ASESOR */
+    .hoy-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .hoy-mitad-meta {
+      padding-left: 18px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hoy-meta-valor {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 560px) {
+      .hoy-split {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .hoy-mitad-meta {
+        padding-left: 0;
+        padding-top: 14px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+
     /* CUADRO ESTADO DE VENTAS DEL MES */
     .status-card { margin-bottom: 24px; }
     .status-header {
@@ -224,7 +261,7 @@
     .status-name { color: var(--text-main); font-weight: 500; }
     .status-count { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-main); }
 
-    /* SEMÁFORO SEMANAL JEFE DE VENTAS */
+    /* SEMÁFORO SEMANAL */
     .meta-avance-wrap {
       display: inline-flex;
       align-items: center;
@@ -504,7 +541,7 @@
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge" id="limiteBadge" title="Límite de días de historial para asesores">Sin límite de días</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v3.6</span>
+          <span class="badge badge-version" id="etiquetaVersion">v3.7</span>
         </div>
       </div>
       <div class="controls">
@@ -527,10 +564,27 @@
     <!-- SECCIÓN VENTAS -->
     <div id="seccionVentas">
       <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-label">Ventas de Hoy</div>
-          <div class="kpi-value" id="kpiHoyVentas">0</div>
-          <div class="kpi-sub" id="kpiHoyPromos">0 promociones hoy</div>
+        <div class="card" id="cardVentasHoy">
+          <div id="vistaHoyGeneral">
+            <div class="kpi-label">Ventas de Hoy</div>
+            <div class="kpi-value" id="kpiHoyVentas">0</div>
+            <div class="kpi-sub" id="kpiHoyPromos">0 promociones hoy</div>
+          </div>
+          <div id="vistaHoyAsesor" class="hoy-split hidden">
+            <div>
+              <div class="kpi-label">Ventas de Hoy</div>
+              <div class="kpi-value" id="kpiHoyVentasAsesor">0</div>
+              <div class="kpi-sub" id="kpiHoyPromosAsesor">0 promoción(es) hoy</div>
+            </div>
+            <div class="hoy-mitad-meta">
+              <div class="kpi-label">Meta semanal</div>
+              <div class="hoy-meta-valor">
+                <span id="kpiMetaSemanalAsesor">0/15</span>
+                <span class="semaforo-dot dot-rojo" id="dotMetaSemanalAsesor"></span>
+              </div>
+              <div class="kpi-sub" id="subMetaSemanalAsesor">Semana dom–sáb</div>
+            </div>
+          </div>
         </div>
         <div class="card">
           <div class="kpi-label">Ventas del Mes</div>
@@ -696,11 +750,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v3.6";
+  var VERSION_CODIGO = "v3.7";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v36";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v36";
+  var CLAVE_SESION = "portal_ventas_sesion_v37";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v37";
   var META_SEMANAL_DEFAULT = 15;
 
   function normalizarRolCliente(rolRaw) {
@@ -828,6 +882,7 @@
   var ventasMes = [];
   var ventasFiltradasRol = [];
   var resumenMesRealAsesor = null;
+  var metaSemanalPropiaAsesor = META_SEMANAL_DEFAULT;
 
   window.addEventListener("DOMContentLoaded", function() {
     document.title = "Portal de Ventas — " + VERSION_CODIGO;
@@ -1189,6 +1244,13 @@
         ? data.metasSemanales
         : {};
       sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuarioActivo));
+    }
+
+    if (usuarioActivo.rol === "asesor") {
+      var metaRecibida = parseInt(data.metaSemanalAsesor, 10);
+      metaSemanalPropiaAsesor = (!isNaN(metaRecibida) && metaRecibida >= 1 && metaRecibida <= 999)
+        ? metaRecibida
+        : META_SEMANAL_DEFAULT;
     }
 
     resumenMesRealAsesor = data.resumenMesReal || null;
@@ -1860,6 +1922,44 @@
     tbody.innerHTML = filasProd.join("");
   }
 
+  function renderizarTarjetaHoy(ventasHoy, promosHoy) {
+    var vistaGeneral = document.getElementById("vistaHoyGeneral");
+    var vistaAsesor = document.getElementById("vistaHoyAsesor");
+
+    if (usuarioActivo && usuarioActivo.rol === "asesor") {
+      vistaGeneral.classList.add("hidden");
+      vistaAsesor.classList.remove("hidden");
+
+      document.getElementById("kpiHoyVentasAsesor").textContent = ventasHoy;
+      document.getElementById("kpiHoyPromosAsesor").textContent = promosHoy + " promoción(es) hoy";
+
+      var rango = obtenerRangoSemanaActualDomSab();
+      var avanceSemana = 0;
+      for (var i = 0; i < ventasMes.length; i++) {
+        var v = ventasMes[i];
+        if (!v.fecha || v.fecha < rango.inicio || v.fecha > rango.fin) continue;
+        avanceSemana += 1;
+      }
+
+      var meta = parseInt(metaSemanalPropiaAsesor, 10) || META_SEMANAL_DEFAULT;
+      var claseDot = obtenerClaseSemaforo(avanceSemana, meta);
+      var descDot = describirSemaforo(avanceSemana, meta);
+
+      document.getElementById("kpiMetaSemanalAsesor").textContent = avanceSemana + "/" + meta;
+      var dotEl = document.getElementById("dotMetaSemanalAsesor");
+      dotEl.className = "semaforo-dot " + claseDot;
+      dotEl.title = descDot;
+      document.getElementById("subMetaSemanalAsesor").textContent =
+        descDot + " · " + rango.inicio + " al " + rango.fin;
+      return;
+    }
+
+    vistaAsesor.classList.add("hidden");
+    vistaGeneral.classList.remove("hidden");
+    document.getElementById("kpiHoyVentas").textContent = ventasHoy;
+    document.getElementById("kpiHoyPromos").textContent = promosHoy + " promoción(es) hoy";
+  }
+
   function renderizar() {
     var filtroAsesor = document.getElementById("filtroAsesor");
     var puedeFiltrarAsesor = usuarioActivo.rol === "admin" || usuarioActivo.rol === "jefe_ventas";
@@ -1899,8 +1999,7 @@
       ? Number(resumenMesRealAsesor.promociones) || 0
       : promosMes;
 
-    document.getElementById("kpiHoyVentas").textContent = ventasHoy;
-    document.getElementById("kpiHoyPromos").textContent = promosHoy + " promoción(es) hoy";
+    renderizarTarjetaHoy(ventasHoy, promosHoy);
     document.getElementById("kpiMesVentas").textContent = totalVentasMesMostrar;
     document.getElementById("kpiMesPromos").textContent = totalPromosMesMostrar + " promoción(es) en el mes";
 
