@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v3.8</title>
+  <title>Portal de Ventas — v3.9</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -35,7 +35,7 @@
       overflow-x: hidden;
     }
 
-    .container { max-width: 1320px; margin: 0 auto; padding: 32px 20px; }
+    .container { max-width: 1560px; margin: 0 auto; padding: 32px 20px; }
     .hidden { display: none !important; }
 
     /* LOGIN */
@@ -332,8 +332,8 @@
     /* SECTIONS & TABLES */
     .section-grid {
       display: grid;
-      grid-template-columns: 1fr 2.65fr;
-      gap: 20px;
+      grid-template-columns: minmax(220px, 0.72fr) minmax(0, 3.28fr);
+      gap: 16px;
       align-items: start;
     }
     @media (max-width: 1024px) { .section-grid { grid-template-columns: 1fr; } }
@@ -377,65 +377,76 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th {
       text-align: left;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-muted);
-      padding: 10px 8px;
+      padding: 9px 6px;
       border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      white-space: nowrap;
+      font-size: 11.5px;
     }
-    td { padding: 11px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+    td {
+      padding: 10px 6px;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
     tr:last-child td { border-bottom: none; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fecha-cell { white-space: nowrap; color: var(--text-muted); font-size: 12px; }
     .dni-cell, .cod-cell {
       font-variant-numeric: tabular-nums;
       color: var(--text-muted);
-      font-size: 12.5px;
-      white-space: nowrap;
+      font-size: 12px;
     }
     .tel-cliente {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
       margin-top: 2px;
     }
     .detalle-pedido {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
     }
     .clave-pill {
       display: inline-block;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       background: #f3f4f6;
       border: 1px solid #e5e7eb;
       color: #111827;
-      padding: 2px 8px;
+      padding: 2px 6px;
       border-radius: 6px;
       white-space: nowrap;
     }
     .pill {
       display: inline-block;
       background: var(--badge-bg);
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
-      white-space: nowrap;
+      max-width: 100%;
     }
     .empty-row {
       text-align: center;
       color: var(--text-muted);
       padding: 24px 8px;
       font-size: 13px;
+    }
+
+    @media (min-width: 1025px) {
+      #seccionVentas .card { padding: 18px 18px; }
+      #tablaDetalle th,
+      #tablaDetalle td { padding: 9px 5px; }
     }
 
     .form-compact label { margin-bottom: 4px; }
@@ -628,7 +639,7 @@
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge" id="limiteBadge" title="Límite de días de historial para asesores">Sin límite de días</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v3.8</span>
+          <span class="badge badge-version" id="etiquetaVersion">v3.9</span>
         </div>
       </div>
       <div class="controls">
@@ -837,11 +848,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v3.8";
+  var VERSION_CODIGO = "v3.9";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v38";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v38";
+  var CLAVE_SESION = "portal_ventas_sesion_v39";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v39";
   var META_SEMANAL_DEFAULT = 15;
 
   function normalizarRolCliente(rolRaw) {
@@ -2160,7 +2171,7 @@
 
       filas.push(
         "<tr>" +
-          '<td style="white-space:nowrap; color:var(--text-muted)">' + escaparHtml(v.fecha) + "</td>" +
+          '<td class="fecha-cell">' + escaparHtml(v.fecha) + "</td>" +
           celdaAsesor +
           "<td><strong>" + escaparHtml(v.cliente) + "</strong>" + subTel + "</td>" +
           '<td class="dni-cell">' + escaparHtml(v.dni || "—") + "</td>" +
