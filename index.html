@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de Ventas — v3.7</title>
+  <title>Portal de Ventas — v3.8</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -32,6 +32,7 @@
       color: var(--text-main);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
     .container { max-width: 1320px; margin: 0 auto; padding: 32px 20px; }
@@ -43,6 +44,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 12px 0;
     }
     .login-card {
       background: var(--surface);
@@ -73,7 +75,8 @@
 
     button {
       width: 100%;
-      padding: 11px 16px;
+      min-height: 40px;
+      padding: 10px 16px;
       background: var(--accent);
       color: #ffffff;
       border: none;
@@ -89,7 +92,7 @@
 
     .btn-ghost {
       width: auto;
-      background: transparent;
+      background: var(--surface);
       color: var(--text-muted);
       border: 1px solid var(--border);
       padding: 8px 14px;
@@ -99,12 +102,14 @@
 
     .btn-sm {
       width: auto;
+      min-height: 34px;
       padding: 6px 12px;
       font-size: 12px;
       border-radius: 7px;
     }
     .btn-danger-sm {
       width: auto;
+      min-height: 34px;
       padding: 6px 10px;
       font-size: 12px;
       border-radius: 7px;
@@ -125,7 +130,13 @@
       border-bottom: 1px solid var(--border);
       margin-bottom: 24px;
     }
-    .user-info h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .user-info { min-width: 0; flex: 1 1 260px; }
+    .user-info h2 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
     .meta-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
     .badge {
       display: inline-block;
@@ -149,12 +160,19 @@
     }
 
     .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .controls select { width: auto; margin-bottom: 0; font-size: 13px; padding: 8px 12px; }
+    .controls select {
+      width: auto;
+      min-height: 40px;
+      margin-bottom: 0;
+      font-size: 14px;
+      padding: 8px 12px;
+    }
 
     /* NAV TABS */
     .nav-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
     .nav-tab {
       width: auto;
+      min-height: 38px;
       padding: 8px 16px;
       font-size: 13px;
       border-radius: 8px;
@@ -182,6 +200,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px 24px;
+      min-width: 0;
     }
     .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
     .kpi-value { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; }
@@ -200,6 +219,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      min-width: 0;
     }
     .hoy-meta-valor {
       display: inline-flex;
@@ -210,18 +230,6 @@
       letter-spacing: -0.03em;
       margin-top: 6px;
       font-variant-numeric: tabular-nums;
-    }
-    @media (max-width: 560px) {
-      .hoy-split {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-      .hoy-mitad-meta {
-        padding-left: 0;
-        padding-top: 14px;
-        border-left: none;
-        border-top: 1px solid var(--border);
-      }
     }
 
     /* CUADRO ESTADO DE VENTAS DEL MES */
@@ -252,14 +260,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 10px 14px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg);
       font-size: 13px;
+      min-width: 0;
     }
-    .status-name { color: var(--text-main); font-weight: 500; }
-    .status-count { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-main); }
+    .status-name { color: var(--text-main); font-weight: 500; overflow-wrap: anywhere; }
+    .status-count { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-main); flex-shrink: 0; }
 
     /* SEMÁFORO SEMANAL */
     .meta-avance-wrap {
@@ -291,7 +301,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
       padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -312,8 +323,8 @@
     .meta-editor-input {
       width: 78px !important;
       margin-bottom: 0 !important;
-      padding: 5px 8px !important;
-      font-size: 13px !important;
+      padding: 6px 8px !important;
+      font-size: 14px !important;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
@@ -349,19 +360,23 @@
 
     .search-box {
       position: relative;
-      flex: 1;
-      min-width: 240px;
+      flex: 1 1 220px;
+      min-width: 200px;
       max-width: 340px;
     }
     .search-box input {
       margin-bottom: 0;
-      padding: 7px 12px;
-      font-size: 13px;
+      padding: 8px 12px;
+      font-size: 14px;
       background: var(--bg);
     }
     .search-box input:focus { background: var(--surface); }
 
-    .table-wrap { overflow-x: auto; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       text-align: left;
@@ -372,7 +387,7 @@
       font-size: 12px;
       white-space: nowrap;
     }
-    td { padding: 12px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+    td { padding: 11px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .dni-cell, .cod-cell {
@@ -408,6 +423,7 @@
       white-space: nowrap;
     }
     .pill {
+      display: inline-block;
       background: var(--badge-bg);
       padding: 2px 8px;
       border-radius: 99px;
@@ -426,7 +442,7 @@
     .form-compact input, .form-compact select {
       margin-bottom: 12px;
       padding: 9px 11px;
-      font-size: 13px;
+      font-size: 14px;
     }
     .row-inline {
       display: flex;
@@ -435,8 +451,8 @@
       flex-wrap: wrap;
     }
     .row-inline input, .row-inline select {
-      flex: 1;
-      min-width: 140px;
+      flex: 1 1 150px;
+      min-width: 130px;
       margin-bottom: 0;
     }
     .row-inline button {
@@ -444,9 +460,9 @@
       padding: 9px 14px;
       font-size: 13px;
     }
-    .inline-edit { display: flex; gap: 6px; align-items: center; }
-    .inline-edit input { width: 110px; margin-bottom: 0; padding: 6px 8px; font-size: 12px; }
-    .inline-edit select { width: auto; margin-bottom: 0; padding: 6px 8px; font-size: 12px; }
+    .inline-edit { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .inline-edit input { width: 115px; margin-bottom: 0; padding: 6px 8px; font-size: 13px; }
+    .inline-edit select { width: auto; margin-bottom: 0; padding: 6px 8px; font-size: 13px; }
     .feedback-msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
     .msg-ok { color: var(--success-text); }
     .msg-err { color: var(--danger); }
@@ -470,8 +486,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12px;
+      padding: 5px 9px;
+      font-size: 12.5px;
       color: var(--text-main);
       cursor: pointer;
       user-select: none;
@@ -502,14 +518,85 @@
     }
     .chip-remove {
       width: auto;
-      padding: 0 4px;
+      min-height: 24px;
+      padding: 0 5px;
       background: transparent;
       color: var(--danger);
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1;
       border-radius: 4px;
     }
     .chip-remove:hover:not(:disabled) { background: var(--danger-bg); }
+
+    /* AJUSTES ESPECÍFICOS PARA MÓVIL */
+    @media (max-width: 640px) {
+      .container { padding: 18px 12px; }
+      .login-card { padding: 28px 20px; border-radius: 14px; }
+      .topbar {
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+        gap: 12px;
+      }
+      .user-info h2 { font-size: 18px; }
+      .controls {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .controls select {
+        width: 100%;
+        grid-column: 1 / -1;
+      }
+      .controls .btn-ghost {
+        width: 100%;
+        text-align: center;
+      }
+      .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+        margin-bottom: 18px;
+      }
+      .nav-tab { flex: 0 0 auto; }
+      .kpi-grid { gap: 12px; margin-bottom: 14px; }
+      .card { padding: 16px; border-radius: 12px; }
+      .kpi-value { font-size: 24px; }
+      .hoy-split {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .hoy-mitad-meta {
+        padding-left: 0;
+        padding-top: 14px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .hoy-meta-valor { font-size: 22px; }
+      .status-card { margin-bottom: 16px; }
+      .status-list {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+      }
+      .status-item { padding: 9px 11px; }
+      .section-grid, .users-grid { gap: 14px; }
+      .search-box {
+        max-width: 100%;
+        min-width: 100%;
+      }
+      .row-inline button,
+      .row-inline .btn-ghost {
+        width: 100%;
+      }
+      .inline-edit {
+        justify-content: flex-start !important;
+      }
+      .inline-edit input {
+        width: 100%;
+        min-width: 110px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -541,7 +628,7 @@
           <span class="badge" id="rolBadge">Asesor</span>
           <span class="badge" id="limiteBadge" title="Límite de días de historial para asesores">Sin límite de días</span>
           <span class="badge badge-live" id="estadoConexion">Sheets Conectado</span>
-          <span class="badge badge-version" id="etiquetaVersion">v3.7</span>
+          <span class="badge badge-version" id="etiquetaVersion">v3.8</span>
         </div>
       </div>
       <div class="controls">
@@ -750,11 +837,11 @@
 </div>
 
 <script>
-  var VERSION_CODIGO = "v3.7";
+  var VERSION_CODIGO = "v3.8";
   var API_URL = "https://script.google.com/macros/s/AKfycby0wod2MM6DIz-83Gn5IIUNb9CkixS0Evm5dYwk-vPZ_JnF7UYu2PZAii9PuT1f6eb4Mg/exec";
 
-  var CLAVE_SESION = "portal_ventas_sesion_v37";
-  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v37";
+  var CLAVE_SESION = "portal_ventas_sesion_v38";
+  var CLAVE_CACHE_MESES = "portal_ventas_cache_meses_v38";
   var META_SEMANAL_DEFAULT = 15;
 
   function normalizarRolCliente(rolRaw) {
@@ -1443,7 +1530,7 @@
         "<tr>" +
           "<td><strong>" + escaparHtml(u.usuario) + "</strong></td>" +
           "<td>" + escaparHtml(u.nombre) + "</td>" +
-          '<td style="min-width:220px;">' +
+          '<td style="min-width:210px;">' +
             '<select id="rolUsuario_' + idx + '" onchange="toggleCargoFila(' + idx + ')" style="margin-bottom:6px;">' +
               '<option value="asesor" ' + (r === "asesor" ? "selected" : "") + ">asesor</option>" +
               '<option value="jefe_ventas" ' + (r === "jefe_ventas" ? "selected" : "") + ">jefe_ventas</option>" +
